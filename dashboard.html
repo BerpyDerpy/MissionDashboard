@@ -27,8 +27,8 @@
       --border: rgba(255, 255, 255, 0.07);
       --border-bright: rgba(255, 255, 255, 0.14);
       --text-primary: #e8eaf0;
-      --text-dim: #5a6478;
-      --text-label: #8a95a8;
+      --text-dim: #7a8ba0;
+      --text-label: #a0afc0;
       --accent-red: #c0392b;
       --accent-saffron: #ff9500;
       --accent-green: #138808;
@@ -45,7 +45,7 @@
       background: var(--bg-base);
       color: var(--text-primary);
       font-family: 'Inter', sans-serif;
-      font-size: 13px;
+      font-size: 18px;
       display: flex;
       flex-direction: column;
     }
@@ -65,12 +65,12 @@
       position: relative;
       z-index: 10;
       display: grid;
-      grid-template-columns: 240px 1fr 260px;
+      grid-template-columns: 280px 1fr 300px;
       align-items: center;
-      padding: 10px 28px;
+      padding: 12px 32px;
       background: linear-gradient(180deg, #0e1328 0%, var(--bg-panel) 100%);
       border-bottom: 1px solid var(--border-bright);
-      height: 110px;
+      height: 136px;
       flex-shrink: 0;
       overflow: visible;
     }
@@ -112,7 +112,7 @@
     }
 
     .logo-img {
-      height: 90px;
+      height: 112px;
       width: auto;
       object-fit: contain;
       filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
@@ -121,11 +121,11 @@
     .logo-img.cbit {
       background: rgba(255, 255, 255, 0.94);
       border-radius: 8px;
-      padding: 5px;
+      padding: 6px;
     }
 
     .logo-right .logo-img {
-      height: 90px;
+      height: 112px;
       border-radius: 8px;
     }
 
@@ -136,7 +136,7 @@
     }
 
     .logo-text .name {
-      font-size: 17px;
+      font-size: 28px;
       font-weight: 700;
       color: var(--text-primary);
       letter-spacing: 0.10em;
@@ -145,7 +145,7 @@
     }
 
     .logo-text .sub {
-      font-size: 11px;
+      font-size: 18px;
       color: var(--text-dim);
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -160,7 +160,7 @@
 
     .arka-brand .brand-name {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 22px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
@@ -173,7 +173,7 @@
     }
 
     .arka-brand .brand-sub {
-      font-size: 8px;
+      font-size: 11px;
       letter-spacing: 0.28em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -190,7 +190,7 @@
 
     .centre-title {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 16px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: 0.30em;
       text-transform: uppercase;
@@ -199,7 +199,7 @@
     }
 
     .india-flag {
-      height: 44px;
+      height: 56px;
       width: auto;
       border-radius: 3px;
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 2px 12px rgba(0, 0, 0, 0.4), 0 0 24px rgba(255, 149, 0, 0.08);
@@ -212,7 +212,7 @@
 
     .mission-id {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 17px;
       color: var(--text-dim);
       letter-spacing: 0.20em;
       text-transform: uppercase;
@@ -223,15 +223,150 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
-      height: 28px;
+      padding: 0 28px;
+      height: 72px;
       flex-shrink: 0;
       background: #080c16;
       border-bottom: 1px solid var(--border);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 26px;
       color: var(--text-dim);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.10em;
+    }
+
+    /* ══ MAIN POWER TOGGLE ══ */
+    .main-power-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 6px;
+      padding: 6px 14px 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .main-power-toggle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      transition: background 0.3s ease;
+      pointer-events: none;
+    }
+
+    .main-power-toggle:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .main-power-toggle.power-on {
+      border-color: rgba(19, 136, 8, 0.55);
+      color: #2ecc71;
+    }
+
+    .main-power-toggle.power-on::before {
+      background: rgba(19, 136, 8, 0.07);
+    }
+
+    .main-power-toggle.power-on:hover {
+      border-color: rgba(19, 136, 8, 0.85);
+      box-shadow: 0 0 18px rgba(19, 136, 8, 0.20);
+    }
+
+    .main-power-toggle.power-off {
+      border-color: rgba(192, 57, 43, 0.45);
+      color: rgba(192, 57, 43, 0.8);
+    }
+
+    .main-power-toggle.power-off::before {
+      background: rgba(192, 57, 43, 0.05);
+    }
+
+    .main-power-toggle.power-off:hover {
+      border-color: rgba(192, 57, 43, 0.75);
+      box-shadow: 0 0 18px rgba(192, 57, 43, 0.18);
+    }
+
+    .power-led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .power-on .power-led {
+      background: #2ecc71;
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.9), 0 0 20px rgba(46, 204, 113, 0.4);
+      animation: power-led-pulse 2s ease-in-out infinite;
+    }
+
+    .power-off .power-led {
+      background: rgba(192, 57, 43, 0.75);
+      box-shadow: 0 0 6px rgba(192, 57, 43, 0.5);
+      animation: none;
+    }
+
+    @keyframes power-led-pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(46, 204, 113, 0.9), 0 0 20px rgba(46, 204, 113, 0.4); }
+      50%       { opacity: 0.7; box-shadow: 0 0 4px rgba(46, 204, 113, 0.5), 0 0 10px rgba(46, 204, 113, 0.2); }
+    }
+
+    @keyframes power-toggle-flash {
+      0%   { opacity: 1; }
+      30%  { opacity: 0.2; }
+      60%  { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+
+    .power-toggling {
+      animation: power-toggle-flash 0.45s ease forwards !important;
+    }
+
+    /* Power OFF overlay on main content */
+    .power-off-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      pointer-events: none;
+      z-index: 500;
+      transition: background 0.6s ease;
+    }
+
+    .power-off-overlay.active {
+      background: rgba(0,0,0,0.55);
+      pointer-events: none;
+    }
+
+    /* Dim the charts & telem when powered off */
+    body.main-power-off .tab-content,
+    body.main-power-off .instrument-strip {
+      filter: brightness(0.32) saturate(0.3) blur(0.5px);
+      transition: filter 0.5s ease;
+    }
+
+    body.main-power-off .live-dot {
+      color: var(--text-dim);
+    }
+
+    body.main-power-off .live-pulse {
+      animation: none;
+      background: var(--text-dim);
+    }
+
+    body.main-power-off .status-bar .sb-group {
+      opacity: 0.35;
+      transition: opacity 0.5s ease;
     }
 
     .status-bar .live-dot {
@@ -243,8 +378,8 @@
     }
 
     .live-pulse {
-      width: 7px;
-      height: 7px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: var(--accent-red);
       animation: pulse 1.4s ease-in-out infinite;
@@ -287,12 +422,12 @@
     .tab-bar {
       display: flex;
       align-items: stretch;
-      height: 32px;
+      height: 64px;
       flex-shrink: 0;
       background: #080c16;
       border-bottom: 1px solid var(--border);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 26px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
@@ -348,8 +483,8 @@
   ══════════════════════════════════════ */
     .mc-grid {
       display: grid;
-      grid-template-columns: 300px 1fr 300px;
-      grid-template-rows: minmax(0, 1fr) 102px;
+      grid-template-columns: 280px 1fr 380px;
+      grid-template-rows: minmax(0, 1fr) 390px;
       gap: 1px;
       background: var(--border);
       flex: 1;
@@ -397,7 +532,7 @@
       top: 14px;
       left: 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 14px;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -420,14 +555,14 @@
       left: 50%;
       transform: translateX(-50%);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 14px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--accent-saffron);
       background: rgba(255, 149, 0, 0.08);
       border: 1px solid rgba(255, 149, 0, 0.2);
       border-radius: 3px;
-      padding: 4px 12px;
+      padding: 5px 14px;
       white-space: nowrap;
     }
 
@@ -500,7 +635,7 @@
     }
 
     .panel-title {
-      font-size: 9px;
+      font-size: 16px;
       font-weight: 600;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -556,12 +691,12 @@
       padding: 10px 28px 10px 20px;
       clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       transition: background 0.6s ease, color 0.4s ease;
-      min-width: 200px;
+      min-width: 220px;
       text-align: center;
       animation: fadeSlideIn 0.4s ease;
     }
@@ -580,7 +715,7 @@
 
     .state-enum {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 14px;
       letter-spacing: 0.16em;
       color: var(--text-dim);
       text-transform: uppercase;
@@ -594,7 +729,7 @@
 
     .state-step {
       flex: 1;
-      height: 3px;
+      height: 5px;
       background: var(--border-bright);
       border-radius: 1px;
       transition: background 0.5s ease;
@@ -611,7 +746,7 @@
     /* Telemetry readout rows */
     .telem-panel {
       background: var(--bg-panel);
-      padding: 14px 20px;
+      padding: 14px 24px;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -632,7 +767,7 @@
     }
 
     .telem-lbl {
-      font-size: 9px;
+      font-size: 15px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -640,7 +775,7 @@
 
     .telem-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 24px;
       font-weight: 500;
       color: var(--text-primary);
       display: flex;
@@ -649,7 +784,7 @@
     }
 
     .telem-unit {
-      font-size: 9px;
+      font-size: 14px;
       color: var(--text-dim);
     }
 
@@ -668,7 +803,7 @@
     /* MET display */
     .met-panel {
       background: var(--bg-panel-2);
-      padding: 12px 20px;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -677,7 +812,7 @@
     }
 
     .met-label-txt {
-      font-size: 9px;
+      font-size: 20px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -685,7 +820,7 @@
 
     .met-val-txt {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 26px;
+      font-size: 48px;
       font-weight: 300;
       color: var(--accent-white);
       letter-spacing: 0.05em;
@@ -709,8 +844,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 6px 10px;
+      justify-content: flex-start;
+      padding: 12px 8px 8px;
       position: relative;
       height: 100%;
       min-height: 0;
@@ -729,17 +864,18 @@
     }
 
     .gauge-label {
-      font-size: 9px;
+      font-size: 18px;
       font-weight: 600;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--text-dim);
-      margin-bottom: 4px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .gauge-value {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 56px;
       font-weight: 500;
       color: var(--text-primary);
       line-height: 1;
@@ -749,20 +885,23 @@
 
     .gauge-unit {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 24px;
       color: var(--text-dim);
-      margin-top: 2px;
+      margin-top: 6px;
       letter-spacing: 0.1em;
     }
 
     .dial-container {
       position: relative;
-      width: 62px;
-      height: 62px;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+      max-width: calc(100% - 4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 1px;
+      margin-top: 0;
     }
 
     .dial-svg {
@@ -775,7 +914,7 @@
 
     .dial-svg circle {
       fill: none;
-      stroke-width: 6;
+      stroke-width: 8;
       stroke-linecap: round;
       stroke-dasharray: 207.34 276.46;
     }
@@ -837,7 +976,7 @@
     }
 
     .lp-panel-title {
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -1017,9 +1156,16 @@
       -moz-appearance: textfield;
       appearance: textfield;
     }
+
     .custom-angle-input::-webkit-outer-spin-button,
-    .custom-angle-input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; }
-    .custom-angle-input:focus { border-color: var(--accent-saffron); }
+    .custom-angle-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .custom-angle-input:focus {
+      border-color: var(--accent-saffron);
+    }
 
     .custom-angle-set {
       font-family: 'JetBrains Mono', monospace;
@@ -1035,6 +1181,7 @@
       cursor: pointer;
       transition: all 0.2s;
     }
+
     .custom-angle-set:hover {
       border-color: var(--accent-saffron);
       color: var(--accent-saffron);
@@ -1100,7 +1247,9 @@
       color: var(--text-primary);
     }
 
-    .wind-item-val.warn { color: var(--accent-saffron); }
+    .wind-item-val.warn {
+      color: var(--accent-saffron);
+    }
 
     .wind-compass {
       display: flex;
@@ -1108,7 +1257,10 @@
       margin-top: 2px;
     }
 
-    .wind-compass svg { width: 54px; height: 54px; }
+    .wind-compass svg {
+      width: 54px;
+      height: 54px;
+    }
 
     /* Auto angle button */
     .auto-angle-btn {
@@ -1130,16 +1282,19 @@
       justify-content: center;
       gap: 8px;
     }
+
     .auto-angle-btn:hover {
       background: rgba(74, 144, 217, 0.14);
       border-color: var(--accent-blue);
       box-shadow: 0 0 16px rgba(74, 144, 217, 0.15);
     }
+
     .auto-angle-btn.computing {
       opacity: 0.7;
       cursor: wait;
       animation: pulse 0.8s ease-in-out infinite;
     }
+
     .auto-angle-result {
       font-size: 9px;
       font-family: 'JetBrains Mono', monospace;
@@ -1149,7 +1304,10 @@
       min-height: 14px;
       transition: color 0.3s;
     }
-    .auto-angle-result.success { color: var(--accent-blue); }
+
+    .auto-angle-result.success {
+      color: var(--accent-blue);
+    }
 
     .lp-readout {
       display: flex;
@@ -1164,17 +1322,21 @@
       padding: 12px 14px;
       gap: 8px;
     }
+
     .lp-sidebar .lp-panel-title {
       margin-bottom: 0px;
     }
+
     .lp-sidebar .angle-gauge-wrap {
       padding: 4px 0;
       gap: 6px;
     }
+
     .lp-sidebar .angle-gauge-svg {
       width: 150px;
       height: 105px;
     }
+
     .angle-control-row {
       display: flex;
       justify-content: space-between;
@@ -1182,72 +1344,87 @@
       gap: 6px;
       width: 100%;
     }
+
     .lp-sidebar .angle-opt {
       padding: 6px 10px;
       font-size: 11px;
     }
+
     .lp-sidebar .custom-angle-input {
       width: 52px;
       padding: 6px 4px;
       font-size: 12px;
     }
+
     .lp-sidebar .custom-angle-set {
       padding: 6px 8px;
       font-size: 9px;
     }
+
     .lp-sidebar .wind-panel {
       padding: 6px 10px;
       gap: 4px;
     }
+
     .lp-sidebar .wind-grid {
       gap: 2px 8px;
     }
+
     .lp-sidebar .wind-compass svg {
       width: 44px;
       height: 44px;
     }
+
     .auto-angle-row {
       display: flex;
       align-items: center;
       gap: 8px;
       width: 100%;
     }
+
     .lp-sidebar .auto-angle-btn {
       flex: 1;
       padding: 6px 12px;
       font-size: 10px;
     }
+
     .lp-sidebar .auto-angle-result {
       min-width: 60px;
       text-align: center;
       margin: 0;
       font-size: 11px;
     }
+
     .lp-sidebar .pin-slots {
       gap: 6px;
     }
+
     .lp-sidebar .pin-slot {
       padding: 4px 8px;
       gap: 2px;
       min-width: 54px;
     }
+
     .lp-sidebar .pin-slot .pin-angle {
       font-size: 12px;
     }
+
     .lp-sidebar .pin-slot .pin-status {
       font-size: 7px;
     }
+
     .gcu-status-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 2px 10px;
     }
+
     .lp-sidebar .lp-readout {
       padding: 4px 0;
     }
 
     .lp-readout .ro-label {
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -1255,7 +1432,7 @@
 
     .lp-readout .ro-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 14px;
       color: var(--text-primary);
     }
 
@@ -1349,13 +1526,13 @@
     }
 
     .seq-label {
-      font-size: 11px;
+      font-size: 13px;
       color: var(--text-label);
       line-height: 1.35;
     }
 
     .seq-sub {
-      font-size: 9px;
+      font-size: 11px;
       color: var(--text-dim);
       letter-spacing: 0.06em;
       line-height: 1.3;
@@ -1585,12 +1762,31 @@
     /* ══ MERGED LAUNCHPAD + PRE-FLIGHT GRID ══ */
     .lp-merged-grid {
       display: grid;
-      grid-template-columns: 270px 260px 1fr 280px;
+      grid-template-columns: 400px 370px 1fr 320px;
+      grid-template-rows: 1fr 200px;
       gap: 1px;
       background: var(--border);
       flex: 1;
       min-height: 0;
       overflow: hidden;
+    }
+
+    .lp-top-panels {
+      display: contents;
+    }
+
+    .lp-alert-row {
+      grid-column: 1 / -1;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lp-alert-row .lp-panel-title {
+      padding: 8px 16px 4px;
+      margin: 0;
+      flex-shrink: 0;
     }
 
     .lp-pf-col {
@@ -1660,10 +1856,20 @@
       min-height: 0;
       overflow-y: auto;
       background: rgba(5, 8, 16, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 6px 8px;
+      padding: 6px 16px;
     }
+
+    .lp-alert-row .merged-alert-log {
+      border: none;
+      border-radius: 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      grid-auto-rows: min-content;
+      gap: 2px 16px;
+      align-content: start;
+    }
+
 
     .lp-pf-col .health-row {
       padding: 4px 0;
@@ -1721,7 +1927,7 @@
       border-radius: 3px;
       background: var(--bg-panel-2);
       border-left: 3px solid var(--border-bright);
-      font-size: 11px;
+      font-size: 13px;
       color: var(--text-label);
       transition: border-color 0.3s, background 0.3s;
     }
@@ -1749,22 +1955,40 @@
       background: var(--border-bright);
     }
 
-    .pf-item.pass .pf-dot { background: var(--accent-green); }
-    .pf-item.warn .pf-dot { background: var(--accent-saffron); }
-    .pf-item.fail .pf-dot { background: var(--accent-red); }
+    .pf-item.pass .pf-dot {
+      background: var(--accent-green);
+    }
 
-    .pf-item-label { flex: 1; }
+    .pf-item.warn .pf-dot {
+      background: var(--accent-saffron);
+    }
+
+    .pf-item.fail .pf-dot {
+      background: var(--accent-red);
+    }
+
+    .pf-item-label {
+      flex: 1;
+    }
 
     .pf-item-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 12px;
       color: var(--text-dim);
       white-space: nowrap;
     }
 
-    .pf-item.pass .pf-item-val { color: var(--accent-green); }
-    .pf-item.warn .pf-item-val { color: var(--accent-saffron); }
-    .pf-item.fail .pf-item-val { color: var(--accent-red); }
+    .pf-item.pass .pf-item-val {
+      color: var(--accent-green);
+    }
+
+    .pf-item.warn .pf-item-val {
+      color: var(--accent-saffron);
+    }
+
+    .pf-item.fail .pf-item-val {
+      color: var(--accent-red);
+    }
 
     /* ── Manual launch sequence ── */
     .manual-seq {
@@ -1786,12 +2010,28 @@
       user-select: none;
     }
 
-    .mseq-item:hover { background: rgba(255,255,255,0.04); }
-    .mseq-item.checked { border-left-color: var(--accent-green); background: rgba(19,136,8,0.07); opacity: 0.7; }
-    .mseq-item.mseq-fire { border-left-color: rgba(192,57,43,0.5); }
-    .mseq-item.mseq-fire.checked { border-left-color: var(--accent-red); background: rgba(192,57,43,0.08); }
+    .mseq-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
 
-    .mseq-cb { display: none; }
+    .mseq-item.checked {
+      border-left-color: var(--accent-green);
+      background: rgba(19, 136, 8, 0.07);
+      opacity: 0.7;
+    }
+
+    .mseq-item.mseq-fire {
+      border-left-color: rgba(192, 57, 43, 0.5);
+    }
+
+    .mseq-item.mseq-fire.checked {
+      border-left-color: var(--accent-red);
+      background: rgba(192, 57, 43, 0.08);
+    }
+
+    .mseq-cb {
+      display: none;
+    }
 
     .mseq-num {
       width: 22px;
@@ -1817,14 +2057,33 @@
       font-size: 11px;
     }
 
-    .mseq-item.checked .mseq-num::after { content: '✓'; }
-    .mseq-item.checked .mseq-num { font-size: 0; }
-    .mseq-item.checked .mseq-num::after { font-size: 11px; }
+    .mseq-item.checked .mseq-num::after {
+      content: '✓';
+    }
 
-    .mseq-item.mseq-fire .mseq-num { border-color: rgba(192,57,43,0.6); color: var(--accent-red); }
-    .mseq-item.mseq-fire.checked .mseq-num { background: var(--accent-red); border-color: var(--accent-red); }
+    .mseq-item.checked .mseq-num {
+      font-size: 0;
+    }
 
-    .mseq-body { display: flex; flex-direction: column; gap: 3px; }
+    .mseq-item.checked .mseq-num::after {
+      font-size: 11px;
+    }
+
+    .mseq-item.mseq-fire .mseq-num {
+      border-color: rgba(192, 57, 43, 0.6);
+      color: var(--accent-red);
+    }
+
+    .mseq-item.mseq-fire.checked .mseq-num {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .mseq-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
 
     .mseq-title {
       font-size: 11px;
@@ -1834,7 +2093,11 @@
       transition: color 0.25s;
     }
 
-    .mseq-item.checked .mseq-title { color: var(--text-dim); text-decoration: line-through; text-decoration-color: var(--text-dim); }
+    .mseq-item.checked .mseq-title {
+      color: var(--text-dim);
+      text-decoration: line-through;
+      text-decoration-color: var(--text-dim);
+    }
 
     .mseq-desc {
       font-size: 9px;
@@ -1846,7 +2109,7 @@
     .mseq-desc code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 9px;
-      background: rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-bright);
       border-radius: 2px;
       padding: 0 3px;
@@ -1862,9 +2125,23 @@
       border-radius: 2px;
     }
 
-    .mseq-tag.safe { background: rgba(74,144,217,0.12); color: var(--accent-blue); border: 1px solid rgba(74,144,217,0.3); }
-    .mseq-tag.live { background: rgba(192,57,43,0.12); color: var(--accent-red); border: 1px solid rgba(192,57,43,0.3); }
-    .mseq-tag.go   { background: rgba(19,136,8,0.12); color: var(--accent-green); border: 1px solid rgba(19,136,8,0.3); }
+    .mseq-tag.safe {
+      background: rgba(74, 144, 217, 0.12);
+      color: var(--accent-blue);
+      border: 1px solid rgba(74, 144, 217, 0.3);
+    }
+
+    .mseq-tag.live {
+      background: rgba(192, 57, 43, 0.12);
+      color: var(--accent-red);
+      border: 1px solid rgba(192, 57, 43, 0.3);
+    }
+
+    .mseq-tag.go {
+      background: rgba(19, 136, 8, 0.12);
+      color: var(--accent-green);
+      border: 1px solid rgba(19, 136, 8, 0.3);
+    }
 
     .mseq-progress-wrap {
       height: 3px;
@@ -1898,7 +2175,9 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .health-row:last-child { border-bottom: none; }
+    .health-row:last-child {
+      border-bottom: none;
+    }
 
     .health-header {
       display: flex;
@@ -1907,7 +2186,7 @@
     }
 
     .health-lbl {
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -1915,7 +2194,7 @@
 
     .health-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -1934,8 +2213,13 @@
       transition: width 0.8s ease, background 0.5s ease;
     }
 
-    .health-bar-fill.warn { background: var(--accent-saffron); }
-    .health-bar-fill.crit { background: var(--accent-red); }
+    .health-bar-fill.warn {
+      background: var(--accent-saffron);
+    }
+
+    .health-bar-fill.crit {
+      background: var(--accent-red);
+    }
 
     /* Alert log terminal */
     .alert-log-panel {
@@ -1954,7 +2238,7 @@
       flex-direction: column;
       gap: 2px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 12px;
     }
 
     .alert-entry {
@@ -1966,19 +2250,55 @@
       border-left: 2px solid transparent;
     }
 
-    .alert-entry.info  { color: var(--text-dim); border-left-color: rgba(255,255,255,0.1); }
-    .alert-entry.ok    { color: #2ecc71; border-left-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.04); }
-    .alert-entry.warn  { color: var(--accent-saffron); border-left-color: rgba(255,149,0,0.4); background: rgba(255,149,0,0.06); }
-    .alert-entry.crit  { color: #ff5252; border-left-color: rgba(255,82,82,0.5); background: rgba(255,82,82,0.08); animation: alertFlash 0.5s ease; }
-
-    @keyframes alertFlash {
-      0%   { background: rgba(255,82,82,0.2); }
-      100% { background: rgba(255,82,82,0.08); }
+    .alert-entry.info {
+      color: var(--text-dim);
+      border-left-color: rgba(255, 255, 255, 0.1);
     }
 
-    .alert-ts  { color: var(--text-dim); flex-shrink: 0; opacity: 0.7; }
-    .alert-lvl { flex-shrink: 0; font-weight: 700; width: 32px; }
-    .alert-msg { flex: 1; }
+    .alert-entry.ok {
+      color: #2ecc71;
+      border-left-color: rgba(46, 204, 113, 0.3);
+      background: rgba(46, 204, 113, 0.04);
+    }
+
+    .alert-entry.warn {
+      color: var(--accent-saffron);
+      border-left-color: rgba(255, 149, 0, 0.4);
+      background: rgba(255, 149, 0, 0.06);
+    }
+
+    .alert-entry.crit {
+      color: #ff5252;
+      border-left-color: rgba(255, 82, 82, 0.5);
+      background: rgba(255, 82, 82, 0.08);
+      animation: alertFlash 0.5s ease;
+    }
+
+    @keyframes alertFlash {
+      0% {
+        background: rgba(255, 82, 82, 0.2);
+      }
+
+      100% {
+        background: rgba(255, 82, 82, 0.08);
+      }
+    }
+
+    .alert-ts {
+      color: var(--text-dim);
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .alert-lvl {
+      flex-shrink: 0;
+      font-weight: 700;
+      width: 32px;
+    }
+
+    .alert-msg {
+      flex: 1;
+    }
 
     /* Summary chips */
     .pf-summary {
@@ -1989,7 +2309,7 @@
 
     .pf-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       padding: 4px 10px;
@@ -1998,9 +2318,23 @@
       color: var(--text-dim);
     }
 
-    .pf-chip.pass { border-color: var(--accent-green); color: var(--accent-green); background: rgba(19,136,8,0.07); }
-    .pf-chip.warn { border-color: var(--accent-saffron); color: var(--accent-saffron); background: rgba(255,149,0,0.07); }
-    .pf-chip.fail { border-color: var(--accent-red); color: var(--accent-red); background: rgba(192,57,43,0.08); }
+    .pf-chip.pass {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: rgba(19, 136, 8, 0.07);
+    }
+
+    .pf-chip.warn {
+      border-color: var(--accent-saffron);
+      color: var(--accent-saffron);
+      background: rgba(255, 149, 0, 0.07);
+    }
+
+    .pf-chip.fail {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(192, 57, 43, 0.08);
+    }
 
     /* Processor reset alert banner */
     .reset-alert-banner {
@@ -2026,11 +2360,22 @@
     }
 
     @keyframes bannerPulse {
-      0%, 100% { box-shadow: 0 0 20px rgba(192,57,43,0.4); }
-      50%       { box-shadow: 0 0 50px rgba(192,57,43,0.8); }
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(192, 57, 43, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 50px rgba(192, 57, 43, 0.8);
+      }
     }
 
-    .reset-alert-banner.visible { display: flex; align-items: center; gap: 12px; }
+    .reset-alert-banner.visible {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
   </style>
 </head>
 
@@ -2054,7 +2399,7 @@
     <div class="logo-right">
       <div class="arka-brand">
         <span class="name">ASTRA · CBIT</span>
-        
+
       </div>
       <img class="logo-img" src="assets/arkaLOGO_svg.svg" alt="ARKA">
     </div>
@@ -2072,7 +2417,22 @@
       <span class="sb-item"><span class="lbl">BAT</span><span class="val">98%</span></span>
       <span class="sb-item"><span class="lbl">UTC</span><span class="val" id="utcTime">—</span></span>
     </div>
+    <!-- ══ MAIN POWER INDICATOR ══ -->
+    <button
+      id="mainPowerToggle"
+      class="main-power-toggle power-on"
+      onclick="toggleMainPower()"
+      title="Toggle Main System Power"
+      aria-pressed="true"
+      aria-label="Main Power: ON"
+    >
+      <span class="power-led" id="powerLed"></span>
+      <span id="powerLabel">MAIN PWR · ON</span>
+    </button>
   </div>
+
+  <!-- Power OFF overlay -->
+  <div class="power-off-overlay" id="powerOffOverlay"></div>
 
   <!-- ══ TAB BAR ══ -->
   <div class="tab-bar">
@@ -2234,11 +2594,11 @@
           </div>
           <div class="telem-row">
             <span class="telem-lbl">Latitude</span>
-            <span class="telem-val" id="tLat" style="font-size:12px">17.3850°N</span>
+            <span class="telem-val" id="tLat" style="font-size:20px">17.3850°N</span>
           </div>
           <div class="telem-row">
             <span class="telem-lbl">Longitude</span>
-            <span class="telem-val" id="tLon" style="font-size:12px">78.4867°E</span>
+            <span class="telem-val" id="tLon" style="font-size:20px">78.4867°E</span>
           </div>
           <div class="telem-row">
             <span class="telem-lbl">GNSS Alt</span>
@@ -2319,7 +2679,7 @@
               <circle cx="50" cy="50" r="44" class="dial-fg" id="gMetDial" style="stroke:var(--accent-green)"></circle>
             </svg>
             <div class="dial-content">
-              <div class="gauge-value" id="gMet" style="font-size:17px">00:00</div>
+              <div class="gauge-value" id="gMet">00:00</div>
               <div class="gauge-unit">mm:ss</div>
             </div>
           </div>
@@ -2357,18 +2717,20 @@
         <div class="angle-gauge-wrap">
           <svg class="angle-gauge-svg" viewBox="-10 0 220 125">
             <path d="M 30 115 A 100 100 0 0 1 170 115" class="arc-bg" fill="none" />
-            <path d="M 30 115 A 100 100 0 0 1 170 115" class="arc-fg" id="lpArcFg" fill="none" stroke-dasharray="220" stroke-dashoffset="110" />
-            <line x1="30"  y1="115" x2="38"  y2="109" stroke="var(--text-dim)" stroke-width="1" />
-            <text x="18"  y="110" text-anchor="middle">50°</text>
-            <line x1="52"  y1="53"  x2="60"  y2="59"  stroke="var(--text-dim)" stroke-width="1" />
-            <text x="40"  y="51"  text-anchor="middle">65°</text>
-            <line x1="100" y1="15"  x2="100" y2="25"  stroke="var(--text-dim)" stroke-width="1" />
-            <text x="100" y="10"  text-anchor="middle">90°</text>
-            <line x1="148" y1="53"  x2="140" y2="59"  stroke="var(--text-dim)" stroke-width="1" />
-            <text x="162" y="51"  text-anchor="middle">80°</text>
+            <path d="M 30 115 A 100 100 0 0 1 170 115" class="arc-fg" id="lpArcFg" fill="none" stroke-dasharray="220"
+              stroke-dashoffset="110" />
+            <line x1="30" y1="115" x2="38" y2="109" stroke="var(--text-dim)" stroke-width="1" />
+            <text x="18" y="110" text-anchor="middle">50°</text>
+            <line x1="52" y1="53" x2="60" y2="59" stroke="var(--text-dim)" stroke-width="1" />
+            <text x="40" y="51" text-anchor="middle">65°</text>
+            <line x1="100" y1="15" x2="100" y2="25" stroke="var(--text-dim)" stroke-width="1" />
+            <text x="100" y="10" text-anchor="middle">90°</text>
+            <line x1="148" y1="53" x2="140" y2="59" stroke="var(--text-dim)" stroke-width="1" />
+            <text x="162" y="51" text-anchor="middle">80°</text>
             <line x1="170" y1="115" x2="162" y2="109" stroke="var(--text-dim)" stroke-width="1" />
             <text x="182" y="110" text-anchor="middle">85°</text>
-            <line x1="100" y1="115" x2="100" y2="30" class="needle" id="lpNeedle" style="transform-origin:100px 115px;" />
+            <line x1="100" y1="115" x2="100" y2="30" class="needle" id="lpNeedle"
+              style="transform-origin:100px 115px;" />
             <circle cx="100" cy="115" r="5" fill="var(--bg-panel)" stroke="var(--accent-saffron)" stroke-width="2" />
           </svg>
           <div class="angle-readout-box">
@@ -2385,7 +2747,8 @@
             <button class="angle-opt" onclick="lpSetTarget(85)" id="aopt-85">85°</button>
           </div>
           <div class="custom-angle-row">
-            <input class="custom-angle-input" type="number" id="customAngleInput" min="50" max="90" step="0.5" value="80" placeholder="°">
+            <input class="custom-angle-input" type="number" id="customAngleInput" min="50" max="90" step="0.5"
+              value="80" placeholder="°">
             <button class="custom-angle-set" onclick="lpSetCustomAngle()">Set</button>
           </div>
         </div>
@@ -2417,16 +2780,20 @@
             </div>
             <div class="wind-compass">
               <svg viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="27" cy="27" r="25" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
-                <text x="27" y="7" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(255,255,255,0.25)">N</text>
-                <text x="27" y="51" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(255,255,255,0.25)">S</text>
-                <text x="3" y="29" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(255,255,255,0.25)">W</text>
-                <text x="51" y="29" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6" fill="rgba(255,255,255,0.25)">E</text>
+                <circle cx="27" cy="27" r="25" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+                <text x="27" y="7" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6"
+                  fill="rgba(255,255,255,0.25)">N</text>
+                <text x="27" y="51" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6"
+                  fill="rgba(255,255,255,0.25)">S</text>
+                <text x="3" y="29" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6"
+                  fill="rgba(255,255,255,0.25)">W</text>
+                <text x="51" y="29" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6"
+                  fill="rgba(255,255,255,0.25)">E</text>
                 <g id="windArrow" style="transform-origin:27px 27px; transform:rotate(337deg)">
-                  <line x1="27" y1="27" x2="27" y2="8" stroke="#4a90d9" stroke-width="2" stroke-linecap="round"/>
-                  <polygon points="27,5 24,11 30,11" fill="#4a90d9"/>
+                  <line x1="27" y1="27" x2="27" y2="8" stroke="#4a90d9" stroke-width="2" stroke-linecap="round" />
+                  <polygon points="27,5 24,11 30,11" fill="#4a90d9" />
                 </g>
-                <circle cx="27" cy="27" r="2.5" fill="#4a90d9"/>
+                <circle cx="27" cy="27" r="2.5" fill="#4a90d9" />
               </svg>
             </div>
           </div>
@@ -2455,13 +2822,20 @@
 
         <div class="lp-panel-title">GCU Status</div>
         <div class="gcu-status-grid">
-          <div class="lp-readout"><span class="ro-label">AS5600 Raw</span><span class="ro-val" id="lpRawAngle">3276</span></div>
-          <div class="lp-readout"><span class="ro-label">Actuator PWM</span><span class="ro-val" id="lpPwm">1520 μs</span></div>
-          <div class="lp-readout"><span class="ro-label">GCU Link</span><span class="ro-val nominal" id="lpGcuLink">CONNECTED</span></div>
-          <div class="lp-readout"><span class="ro-label">E22 RSSI</span><span class="ro-val nominal">−42 dBm</span></div>
-          <div class="lp-readout"><span class="ro-label">Armed LED</span><span class="ro-val" id="lpArmedLed">OFF</span></div>
-          <div class="lp-readout"><span class="ro-label">Kill Switch</span><span class="ro-val warning" id="lpKillSw">SAFE</span></div>
-          <div class="lp-readout" style="grid-column: span 2; border-bottom: none;"><span class="ro-label">Ignition Circuit</span><span class="ro-val" id="lpIgnCircuit">OPEN</span></div>
+          <div class="lp-readout"><span class="ro-label">AS5600 Raw</span><span class="ro-val"
+              id="lpRawAngle">3276</span></div>
+          <div class="lp-readout"><span class="ro-label">Actuator PWM</span><span class="ro-val" id="lpPwm">1520
+              μs</span></div>
+          <div class="lp-readout"><span class="ro-label">GCU Link</span><span class="ro-val nominal"
+              id="lpGcuLink">CONNECTED</span></div>
+          <div class="lp-readout"><span class="ro-label">E22 RSSI</span><span class="ro-val nominal">−42 dBm</span>
+          </div>
+          <div class="lp-readout"><span class="ro-label">Armed LED</span><span class="ro-val" id="lpArmedLed">OFF</span>
+          </div>
+          <div class="lp-readout"><span class="ro-label">Kill Switch</span><span class="ro-val warning"
+              id="lpKillSw">SAFE</span></div>
+          <div class="lp-readout" style="grid-column: span 2; border-bottom: none;"><span class="ro-label">Ignition
+              Circuit</span><span class="ro-val" id="lpIgnCircuit">OPEN</span></div>
         </div>
       </div>
 
@@ -2474,50 +2848,113 @@
           <span class="pf-chip fail">0 FAIL</span>
         </div>
         <div class="pf-checklist">
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">FC Power Supply</span><span class="pf-item-val">8.32 V ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">LoRa Link (E22-900)</span><span class="pf-item-val">−42 dBm ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">NEO-M9N GNSS Lock</span><span class="pf-item-val">12 SV · 3D FIX</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">BMP390 Barometer</span><span class="pf-item-val">101.3 kPa ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">ICM-42688 IMU</span><span class="pf-item-val">CAL OK · 0.02°</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">SD Card / Data Log</span><span class="pf-item-val">14.8 GB FREE</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">Pyro Ch.1 Drogue</span><span class="pf-item-val">CONTINUITY ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">Pyro Ch.2 Main</span><span class="pf-item-val">CONTINUITY ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">Payload Bay Lock</span><span class="pf-item-val">ENGAGED ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">Fin Attachment</span><span class="pf-item-val">4/4 SECURE</span></div>
-          <div class="pf-item warn"><div class="pf-dot"></div><span class="pf-item-label">Crosswind Limit</span><span class="pf-item-val">2.8 m/s MARG.</span></div>
-          <div class="pf-item warn"><div class="pf-dot"></div><span class="pf-item-label">FC Temperature</span><span class="pf-item-val">38°C ELEV.</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">GCU Arm Circuit</span><span class="pf-item-val">SAFE ✓</span></div>
-          <div class="pf-item pass"><div class="pf-dot"></div><span class="pf-item-label">Battery SOC</span><span class="pf-item-val">98% ✓</span></div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">FC Power Supply</span><span class="pf-item-val">8.32 V
+              ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">LoRa Link (E22-900)</span><span
+              class="pf-item-val">−42 dBm ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">NEO-M9N GNSS Lock</span><span class="pf-item-val">12
+              SV · 3D FIX</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">BMP390 Barometer</span><span class="pf-item-val">101.3
+              kPa ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">ICM-42688 IMU</span><span class="pf-item-val">CAL OK ·
+              0.02°</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">SD Card / Data Log</span><span
+              class="pf-item-val">14.8 GB FREE</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">Pyro Ch.1 Drogue</span><span
+              class="pf-item-val">CONTINUITY ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">Pyro Ch.2 Main</span><span
+              class="pf-item-val">CONTINUITY ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">Payload Bay Lock</span><span
+              class="pf-item-val">ENGAGED ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">Fin Attachment</span><span class="pf-item-val">4/4
+              SECURE</span>
+          </div>
+          <div class="pf-item warn">
+            <div class="pf-dot"></div><span class="pf-item-label">Crosswind Limit</span><span class="pf-item-val">2.8
+              m/s MARG.</span>
+          </div>
+          <div class="pf-item warn">
+            <div class="pf-dot"></div><span class="pf-item-label">FC Temperature</span><span class="pf-item-val">38°C
+              ELEV.</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">GCU Arm Circuit</span><span class="pf-item-val">SAFE
+              ✓</span>
+          </div>
+          <div class="pf-item pass">
+            <div class="pf-dot"></div><span class="pf-item-label">Battery SOC</span><span class="pf-item-val">98%
+              ✓</span>
+          </div>
         </div>
 
         <div class="lp-panel-title" style="margin-top:6px">System Health</div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">Battery SOC</span><span class="health-val">98%</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" style="width:98%"></div></div>
+          <div class="health-header"><span class="health-lbl">Battery SOC</span><span class="health-val">98%</span>
+          </div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" style="width:98%"></div>
+          </div>
         </div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">FC CPU Load</span><span class="health-val">23%</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" style="width:23%"></div></div>
+          <div class="health-header"><span class="health-lbl">FC CPU Load</span><span class="health-val">23%</span>
+          </div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" style="width:23%"></div>
+          </div>
         </div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">FC Temperature</span><span class="health-val">38°C</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill warn" style="width:63%"></div></div>
+          <div class="health-header"><span class="health-lbl">FC Temperature</span><span class="health-val">38°C</span>
+          </div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill warn" style="width:63%"></div>
+          </div>
         </div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">LoRa Link Quality</span><span class="health-val">94%</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" style="width:94%"></div></div>
+          <div class="health-header"><span class="health-lbl">LoRa Link Quality</span><span
+              class="health-val">94%</span></div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" style="width:94%"></div>
+          </div>
         </div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">GNSS HDOP</span><span class="health-val">0.8 Excellent</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" style="width:88%"></div></div>
+          <div class="health-header"><span class="health-lbl">GNSS HDOP</span><span class="health-val">0.8
+              Excellent</span></div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" style="width:88%"></div>
+          </div>
         </div>
         <div class="health-row">
-          <div class="health-header"><span class="health-lbl">Packet Loss</span><span class="health-val" id="pfLossRate">0.0%</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" id="pfLossBar" style="width:0%"></div></div>
+          <div class="health-header"><span class="health-lbl">Packet Loss</span><span class="health-val"
+              id="pfLossRate">0.0%</span></div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" id="pfLossBar" style="width:0%"></div>
+          </div>
         </div>
         <div class="health-row" style="border-bottom:none">
-          <div class="health-header"><span class="health-lbl">IMU Drift (RMS)</span><span class="health-val">0.02°/s</span></div>
-          <div class="health-bar-track"><div class="health-bar-fill" style="width:5%"></div></div>
+          <div class="health-header"><span class="health-lbl">IMU Drift (RMS)</span><span
+              class="health-val">0.02°/s</span></div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" style="width:5%"></div>
+          </div>
         </div>
       </div>
 
@@ -2528,59 +2965,101 @@
         <div class="seq-list" id="seqList">
           <div class="seq-step done" id="seq-0">
             <div class="seq-icon">✓</div>
-            <div class="seq-body"><div class="seq-label">GCU PWR-ON</div><div class="seq-sub">IGN DISARMED · KS: SAFE</div></div>
+            <div class="seq-body">
+              <div class="seq-label">GCU PWR-ON</div>
+              <div class="seq-sub">IGN DISARMED · KS: SAFE</div>
+            </div>
           </div>
           <div class="seq-step active" id="seq-1">
             <div class="seq-icon">2</div>
-            <div class="seq-body"><div class="seq-label">RAIL → LAUNCH POS</div><div class="seq-sub">ACT DRIVE · AS5600 FEEDBACK</div></div>
+            <div class="seq-body">
+              <div class="seq-label">RAIL → LAUNCH POS</div>
+              <div class="seq-sub">ACT DRIVE · AS5600 FEEDBACK</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-2">
             <div class="seq-icon">3</div>
-            <div class="seq-body"><div class="seq-label">ANGLE VERIFY</div><div class="seq-sub">80°–85° ± 0.5° · ENCODER CONFIRM</div></div>
+            <div class="seq-body">
+              <div class="seq-label">ANGLE VERIFY</div>
+              <div class="seq-sub">80°–85° ± 0.5° · ENCODER CONFIRM</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-3">
             <div class="seq-icon">4</div>
-            <div class="seq-body"><div class="seq-label">PIN ENGAGE</div><div class="seq-sub">ARC HOLE LOCK · 80 / 82.5 / 85°</div></div>
+            <div class="seq-body">
+              <div class="seq-label">PIN ENGAGE</div>
+              <div class="seq-sub">ARC HOLE LOCK · 80 / 82.5 / 85°</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-4">
             <div class="seq-icon">5</div>
-            <div class="seq-body"><div class="seq-label">MC ANGLE CONFIRM</div><div class="seq-sub">AS5600 GO · PIN SEATED</div></div>
+            <div class="seq-body">
+              <div class="seq-label">MC ANGLE CONFIRM</div>
+              <div class="seq-sub">AS5600 GO · PIN SEATED</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-5">
             <div class="seq-icon">6</div>
-            <div class="seq-body"><div class="seq-label">JURY CLEARANCE</div><div class="seq-sub">ARC PLATE INSPECT · GO / HOLD / ABORT</div></div>
+            <div class="seq-body">
+              <div class="seq-label">JURY CLEARANCE</div>
+              <div class="seq-sub">ARC PLATE INSPECT · GO / HOLD / ABORT</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-6">
             <div class="seq-icon">7</div>
-            <div class="seq-body"><div class="seq-label">AV PWR-ON</div><div class="seq-sub">MASTER SW ↑ · FC STANDBY</div></div>
+            <div class="seq-body">
+              <div class="seq-label">AV PWR-ON</div>
+              <div class="seq-sub">MASTER SW ↑ · FC STANDBY</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-7">
             <div class="seq-icon">8</div>
-            <div class="seq-body"><div class="seq-label">CMD: START_TELEM</div><div class="seq-sub">LoRa TX · CSV LOG ACTIVE</div></div>
+            <div class="seq-body">
+              <div class="seq-label">CMD: START_TELEM</div>
+              <div class="seq-sub">LoRa TX · CSV LOG ACTIVE</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-8">
             <div class="seq-icon">9</div>
-            <div class="seq-body"><div class="seq-label">IGN LEAD CONNECT</div><div class="seq-sub">EXT CONNECTOR · CONTINUITY CHK</div></div>
+            <div class="seq-body">
+              <div class="seq-label">IGN LEAD CONNECT</div>
+              <div class="seq-sub">EXT CONNECTOR · CONTINUITY CHK</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-9">
             <div class="seq-icon">10</div>
-            <div class="seq-body"><div class="seq-label">KS → LIVE</div><div class="seq-sub">SAFETY GATE OPEN · ARM PWR ENABLED</div></div>
+            <div class="seq-body">
+              <div class="seq-label">KS → LIVE</div>
+              <div class="seq-sub">SAFETY GATE OPEN · ARM PWR ENABLED</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-10">
             <div class="seq-icon">11</div>
-            <div class="seq-body"><div class="seq-label">ARM SW ENGAGE</div><div class="seq-sub">ARMED LED ON · IGN CIRCUIT LIVE</div></div>
+            <div class="seq-body">
+              <div class="seq-label">ARM SW ENGAGE</div>
+              <div class="seq-sub">ARMED LED ON · IGN CIRCUIT LIVE</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-11">
             <div class="seq-icon">12</div>
-            <div class="seq-body"><div class="seq-label">CMD: LAUNCH</div><div class="seq-sub">MC → GCU TX</div></div>
+            <div class="seq-body">
+              <div class="seq-label">CMD: LAUNCH</div>
+              <div class="seq-sub">MC → GCU TX</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-12">
             <div class="seq-icon">13</div>
-            <div class="seq-body"><div class="seq-label">GCU FIRE TX</div><div class="seq-sub">LoRa → IGN RX</div></div>
+            <div class="seq-body">
+              <div class="seq-label">GCU FIRE TX</div>
+              <div class="seq-sub">LoRa → IGN RX</div>
+            </div>
           </div>
           <div class="seq-step" id="seq-13">
             <div class="seq-icon">14</div>
-            <div class="seq-body"><div class="seq-label">IGN RELAY CLOSE</div><div class="seq-sub">MOTOR IGNITION · T-0</div></div>
+            <div class="seq-body">
+              <div class="seq-label">IGN RELAY CLOSE</div>
+              <div class="seq-sub">MOTOR IGNITION · T-0</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2597,7 +3076,8 @@
           <button class="cmd-btn" disabled id="cmdJury" onclick="lpAdvance(5)">◈ Jury Clearance</button>
           <button class="cmd-btn" disabled id="cmdAvionics" onclick="lpAdvance(6)">⚙ Avionics Power ON</button>
           <button class="cmd-btn" disabled id="cmdTelem" onclick="lpAdvance(7)">⟫ CMD,START_TELEM</button>
-          <button class="cmd-btn cmd-arm" disabled id="cmdIgniter" onclick="lpAdvance(8)">⊙ Connect Igniter Lead</button>
+          <button class="cmd-btn cmd-arm" disabled id="cmdIgniter" onclick="lpAdvance(8)">⊙ Connect Igniter
+            Lead</button>
           <button class="cmd-btn cmd-arm" disabled id="cmdKill" onclick="lpAdvance(9)">◉ Kill Switch → LIVE</button>
           <button class="cmd-btn cmd-arm" disabled id="cmdArm" onclick="lpAdvance(10)">⚡ Engage Arm Switch</button>
         </div>
@@ -2626,19 +3106,40 @@
           </button>
 
           <button class="abort-btn" onclick="lpAbort()">⊘ ABORT / RESET</button>
+        </div>
+      </div>
 
-          <div class="lp-panel-title" style="margin-top:4px">Alert Log</div>
-          <div class="alert-terminal merged-alert-log" id="alertTerminal">
-            <div class="alert-entry ok"><span class="alert-ts">T-00:00</span><span class="alert-lvl" style="color:#2ecc71">OK</span><span class="alert-msg">System boot complete — all subsystems nominal</span></div>
-            <div class="alert-entry ok"><span class="alert-ts">T-00:01</span><span class="alert-lvl" style="color:#2ecc71">OK</span><span class="alert-msg">NEO-M9N: 3D fix acquired — 12 satellites</span></div>
-            <div class="alert-entry ok"><span class="alert-ts">T-00:02</span><span class="alert-lvl" style="color:#2ecc71">OK</span><span class="alert-msg">BMP390 calibration verified — offset 0.12 hPa</span></div>
-            <div class="alert-entry warn"><span class="alert-ts">T-00:04</span><span class="alert-lvl" style="color:var(--accent-saffron)">WRN</span><span class="alert-msg">FC temperature elevated: 38°C (limit 60°C)</span></div>
-            <div class="alert-entry ok"><span class="alert-ts">T-00:05</span><span class="alert-lvl" style="color:#2ecc71">OK</span><span class="alert-msg">LoRa link stable — RSSI −42 dBm, SNR +8 dB</span></div>
-            <div class="alert-entry info"><span class="alert-ts">T-00:06</span><span class="alert-lvl" style="color:var(--text-dim)">INF</span><span class="alert-msg">Telemetry stream started — 10 Hz packet rate</span></div>
-            <div class="alert-entry warn"><span class="alert-ts">T-00:08</span><span class="alert-lvl" style="color:var(--accent-saffron)">WRN</span><span class="alert-msg">Crosswind 2.8 m/s — approaching threshold (3 m/s)</span></div>
-            <div class="alert-entry ok"><span class="alert-ts">T-00:10</span><span class="alert-lvl" style="color:#2ecc71">OK</span><span class="alert-msg">Pyro continuity check passed — channels 1 &amp; 2</span></div>
-            <div class="alert-entry info"><span class="alert-ts">T-00:12</span><span class="alert-lvl" style="color:var(--text-dim)">INF</span><span class="alert-msg">GCU heartbeat nominal — 1 Hz keepalive RX</span></div>
+      <!-- ─── Full-width Alert Log row ─── -->
+      <div class="lp-alert-row">
+        <div class="lp-panel-title">Alert Log</div>
+        <div class="alert-terminal merged-alert-log" id="alertTerminal">
+          <div class="alert-entry ok"><span class="alert-ts">T-00:00</span><span class="alert-lvl"
+              style="color:#2ecc71">OK</span><span class="alert-msg">System boot complete. all subsystems nominal</span>
           </div>
+          <div class="alert-entry ok"><span class="alert-ts">T-00:01</span><span class="alert-lvl"
+              style="color:#2ecc71">OK</span><span class="alert-msg">NEO-M9N: 3D fix acquired. 12 satellites</span>
+          </div>
+          <div class="alert-entry ok"><span class="alert-ts">T-00:02</span><span class="alert-lvl"
+              style="color:#2ecc71">OK</span><span class="alert-msg">BMP390 calibration verified. offset 0.12 hPa</span>
+          </div>
+          <div class="alert-entry warn"><span class="alert-ts">T-00:04</span><span class="alert-lvl"
+              style="color:var(--accent-saffron)">WRN</span><span class="alert-msg">FC temperature elevated: 38°C (limit
+              60°C)</span></div>
+          <div class="alert-entry ok"><span class="alert-ts">T-00:05</span><span class="alert-lvl"
+              style="color:#2ecc71">OK</span><span class="alert-msg">LoRa link stable. RSSI −42 dBm, SNR +8 dB</span>
+          </div>
+          <div class="alert-entry info"><span class="alert-ts">T-00:06</span><span class="alert-lvl"
+              style="color:var(--text-dim)">INF</span><span class="alert-msg">Telemetry stream started. 10 Hz packet
+              rate</span></div>
+          <div class="alert-entry warn"><span class="alert-ts">T-00:08</span><span class="alert-lvl"
+              style="color:var(--accent-saffron)">WRN</span><span class="alert-msg">Crosswind 2.8 m/s. approaching
+              threshold (3 m/s)</span></div>
+          <div class="alert-entry ok"><span class="alert-ts">T-00:10</span><span class="alert-lvl"
+              style="color:#2ecc71">OK</span><span class="alert-msg">Pyro continuity check passed. channels 1 &amp;
+              2</span></div>
+          <div class="alert-entry info"><span class="alert-ts">T-00:12</span><span class="alert-lvl"
+              style="color:var(--text-dim)">INF</span><span class="alert-msg">GCU heartbeat nominal. 1 Hz keepalive
+              RX</span></div>
         </div>
       </div>
 
@@ -2757,7 +3258,7 @@
 
     Chart.defaults.color = textColor;
     Chart.defaults.font.family = FONT;
-    Chart.defaults.font.size = 10;
+    Chart.defaults.font.size = 14;
 
     const altCtx = document.getElementById('altChart').getContext('2d');
     const altGradient = altCtx.createLinearGradient(0, 0, 0, 300);
@@ -2775,8 +3276,8 @@
         responsive: true, maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: {
-          x: { type: 'linear', ticks: { maxTicksLimit: 6, color: textColor, font: { size: 9 } }, grid: { color: gridColor }, border: { color: gridColor }, title: { display: true, text: 'Time (s)', color: textColor, font: { size: 9 } } },
-          y: { ticks: { maxTicksLimit: 5, color: textColor, font: { size: 9 }, callback: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v }, grid: { color: gridColor }, border: { color: gridColor }, title: { display: true, text: 'Alt (m)', color: textColor, font: { size: 9 } } }
+          x: { type: 'linear', ticks: { maxTicksLimit: 6, color: textColor, font: { size: 14 } }, grid: { color: gridColor }, border: { color: gridColor }, title: { display: true, text: 'Time (s)', color: textColor, font: { size: 14 } } },
+          y: { ticks: { maxTicksLimit: 5, color: textColor, font: { size: 14 }, callback: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v }, grid: { color: gridColor }, border: { color: gridColor }, title: { display: true, text: 'Alt (m)', color: textColor, font: { size: 14 } } }
         }
       }
     });
@@ -2789,7 +3290,7 @@
     const velChart = new Chart(velCtx, {
       type: 'line',
       data: { labels: times, datasets: [{ data: flight.vels, borderColor: '#4a90d9', borderWidth: 1.2, fill: true, backgroundColor: velGrad, pointRadius: 0, tension: 0.3 }] },
-      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { ticks: { maxTicksLimit: 3, color: textColor, font: { size: 8 } }, grid: { color: gridColor }, border: { color: 'transparent' } } } }
+      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { ticks: { maxTicksLimit: 3, color: textColor, font: { size: 13 } }, grid: { color: gridColor }, border: { color: 'transparent' } } } }
     });
 
     const ptCtx = document.getElementById('ptChart').getContext('2d');
@@ -2801,7 +3302,7 @@
           { data: flight.temps, borderColor: '#2ecc71', borderWidth: 1.2, fill: false, pointRadius: 0, tension: 0.3, yAxisID: 'yT' }
         ]
       },
-      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, yP: { position: 'left', ticks: { maxTicksLimit: 3, color: '#7b5ea7', font: { size: 8 } }, grid: { color: gridColor }, border: { color: 'transparent' } }, yT: { position: 'right', ticks: { maxTicksLimit: 3, color: '#2ecc71', font: { size: 8 } }, grid: { display: false }, border: { color: 'transparent' } } } }
+      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, yP: { position: 'left', ticks: { maxTicksLimit: 3, color: '#7b5ea7', font: { size: 13 } }, grid: { color: gridColor }, border: { color: 'transparent' } }, yT: { position: 'right', ticks: { maxTicksLimit: 3, color: '#2ecc71', font: { size: 13 } }, grid: { display: false }, border: { color: 'transparent' } } } }
     });
 
     /* ── IMU orientation for 2D rocket cutout ── */
@@ -2844,23 +3345,23 @@
       const latStr = gnssLat.toFixed(6) + '°N';
       const lonStr = gnssLon.toFixed(6) + '°E';
       const altStr = alt.toFixed(1);
-      ['tLat','pfLat'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=latStr; });
-      ['tLon','pfLon'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=lonStr; });
-      ['tGnssAlt','pfGnssAlt'].forEach(id => { const e=document.getElementById(id); if(e) e.innerHTML=id.startsWith('pf') ? altStr+' m' : altStr+'<span class="telem-unit"> m</span>'; });
+      ['tLat', 'pfLat'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = latStr; });
+      ['tLon', 'pfLon'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = lonStr; });
+      ['tGnssAlt', 'pfGnssAlt'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = id.startsWith('pf') ? altStr + ' m' : altStr + '<span class="telem-unit"> m</span>'; });
     }
 
     /* ── Alert log ── */
     let lastAlertTime = Date.now();
     const alertQueue = [
-      { delay: 8000,  lvl:'info', msg:'Rail angle actuator moving — target 80.0°' },
-      { delay: 15000, lvl:'ok',   msg:'Rail angle reached 80.0° — encoder confirmed' },
-      { delay: 22000, lvl:'ok',   msg:'Pin engagement detected at 80° hole' },
-      { delay: 30000, lvl:'warn', msg:'Wind gust 9.1 m/s — monitor crosswind component' },
-      { delay: 45000, lvl:'ok',   msg:'Avionics master switch armed — FC in STANDBY' },
-      { delay: 55000, lvl:'ok',   msg:'CMD: START_TELEM acknowledged — CSV log active' },
-      { delay: 65000, lvl:'warn', msg:'Pressure delta 0.4 kPa — sensor noise within spec' },
-      { delay: 75000, lvl:'ok',   msg:'Igniter lead continuity verified — 3.2 Ω' },
-      { delay: 85000, lvl:'warn', msg:'Kill switch → LIVE — arm sequence in progress' },
+      { delay: 8000, lvl: 'info', msg: 'Rail angle actuator moving : target 80.0°' },
+      { delay: 15000, lvl: 'ok', msg: 'Rail angle reached 80.0° : encoder confirmed' },
+      { delay: 22000, lvl: 'ok', msg: 'Pin engagement detected at 80° hole' },
+      { delay: 30000, lvl: 'warn', msg: 'Wind gust 9.1 m/s : monitor crosswind component' },
+      { delay: 45000, lvl: 'ok', msg: 'Avionics master switch armed : FC in STANDBY' },
+      { delay: 55000, lvl: 'ok', msg: 'CMD: START_TELEM acknowledged : CSV log active' },
+      { delay: 65000, lvl: 'warn', msg: 'Pressure delta 0.4 kPa : sensor noise within spec' },
+      { delay: 75000, lvl: 'ok', msg: 'Igniter lead continuity verified : 3.2 Ω' },
+      { delay: 85000, lvl: 'warn', msg: 'Kill switch → LIVE : arm sequence in progress' },
     ];
     let alertIdx = 0;
     const alertStartMs = Date.now();
@@ -2871,11 +3372,11 @@
       const elapsed = (Date.now() - missionStartMs) / 1000;
       const sign = elapsed >= 0 ? '+' : '-';
       const abs = Math.abs(elapsed);
-      const ts = `T${sign}${String(Math.floor(abs/60)).padStart(2,'0')}:${String(Math.floor(abs%60)).padStart(2,'0')}`;
-      const colors = { ok:'#2ecc71', warn:'var(--accent-saffron)', crit:'#ff5252', info:'var(--text-dim)' };
+      const ts = `T${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(Math.floor(abs % 60)).padStart(2, '0')}`;
+      const colors = { ok: '#2ecc71', warn: 'var(--accent-saffron)', crit: '#ff5252', info: 'var(--text-dim)' };
       const entry = document.createElement('div');
       entry.className = `alert-entry ${lvl}`;
-      entry.innerHTML = `<span class="alert-ts">${ts}</span><span class="alert-lvl" style="color:${colors[lvl]}">${lvl.toUpperCase().slice(0,3)}</span><span class="alert-msg">${msg}</span>`;
+      entry.innerHTML = `<span class="alert-ts">${ts}</span><span class="alert-lvl" style="color:${colors[lvl]}">${lvl.toUpperCase().slice(0, 3)}</span><span class="alert-msg">${msg}</span>`;
       terminal.appendChild(entry);
       terminal.scrollTop = terminal.scrollHeight;
     }
@@ -2894,7 +3395,7 @@
     function checkPacketReset(count) {
       if (count > 0 && count < lastPktCount) {
         const banner = document.getElementById('resetAlertBanner');
-        const ts = new Date().toISOString().slice(11,19) + ' UTC';
+        const ts = new Date().toISOString().slice(11, 19) + ' UTC';
         document.getElementById('resetAlertTs').textContent = ts;
         banner.classList.add('visible');
         pushAlert('crit', `PKT COUNTER RESET: ${lastPktCount} → ${count} — possible processor reboot`);
@@ -2975,6 +3476,37 @@
       document.getElementById('utcTime').textContent = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
     }, 1000);
 
+    /* ── Main Power Toggle ── */
+    let mainPowerOn = true;
+
+    function toggleMainPower() {
+      const btn    = document.getElementById('mainPowerToggle');
+      const label  = document.getElementById('powerLabel');
+      const overlay = document.getElementById('powerOffOverlay');
+
+      // Flash animation
+      btn.classList.add('power-toggling');
+      setTimeout(() => btn.classList.remove('power-toggling'), 460);
+
+      mainPowerOn = !mainPowerOn;
+
+      if (mainPowerOn) {
+        btn.classList.replace('power-off', 'power-on');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.setAttribute('aria-label', 'Main Power: ON');
+        label.textContent = 'MAIN PWR · ON';
+        overlay.classList.remove('active');
+        document.body.classList.remove('main-power-off');
+      } else {
+        btn.classList.replace('power-on', 'power-off');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', 'Main Power: OFF');
+        label.textContent = 'MAIN PWR · OFF';
+        overlay.classList.add('active');
+        document.body.classList.add('main-power-off');
+      }
+    }
+
     /* ── Tab switching ── */
     function switchTab(id) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -2993,7 +3525,7 @@
     ];
 
     /* Wind simulation state */
-    const WIND_DIRS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    const WIND_DIRS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
     let windDeg = 337, windSpd = 6.2, windGust = 9.1;
 
     function windDirLabel(deg) {
@@ -3002,14 +3534,14 @@
     }
 
     function updateWindDisplay() {
-      windDeg  = (windDeg  + (Math.random() - 0.5) * 5 + 360) % 360;
-      windSpd  = Math.max(0.5, windSpd  + (Math.random() - 0.5) * 0.4);
+      windDeg = (windDeg + (Math.random() - 0.5) * 5 + 360) % 360;
+      windSpd = Math.max(0.5, windSpd + (Math.random() - 0.5) * 0.4);
       windGust = Math.max(windSpd + 0.5, windGust + (Math.random() - 0.5) * 0.6);
       const crosswind = Math.abs(windSpd * Math.sin((windDeg - 180) * Math.PI / 180)).toFixed(1);
 
       document.getElementById('windSpeed').textContent = windSpd.toFixed(1) + ' m/s';
-      document.getElementById('windDir').textContent   = windDirLabel(windDeg);
-      document.getElementById('windGust').textContent  = windGust.toFixed(1) + ' m/s';
+      document.getElementById('windDir').textContent = windDirLabel(windDeg);
+      document.getElementById('windGust').textContent = windGust.toFixed(1) + ' m/s';
       document.getElementById('windCross').textContent = crosswind + ' m/s';
 
       const arrow = document.getElementById('windArrow');
