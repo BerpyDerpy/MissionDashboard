@@ -56,6 +56,12 @@ BOOT_DURATION_S = 2.0
 TEST_MODE_DURATION_S = 3.0
 PAYLOAD_SEP_DURATION_S = 1.5
 
+# How far behind the clock the simulation is willing to catch up in one pump.
+# Beyond this it resynchronises instead. Without a cap, a host that suspends and
+# wakes an hour later would ask for 36000 ticks in a single call and freeze the
+# display exactly when the operator is trying to work out what happened.
+MAX_CATCHUP_S = 5.0
+
 STATE_BOOT = 0
 STATE_TEST_MODE = 1
 STATE_LAUNCH_PAD = 2
@@ -66,12 +72,16 @@ STATE_AEROBRAKE_RELEASE = 6
 STATE_IMPACT = 7
 
 
-def barometric_hpa(altitude_msl_m):
-    """ISA pressure in hPa at a given altitude above mean sea level."""
+def barometric_pa(altitude_msl_m):
+    """ISA pressure in pascals at a given altitude above mean sea level.
+
+    Pascals because that is the unit and resolution the competition specifies
+    for the PRESSURE field. Sea level is about 101325.
+    """
     base = 1.0 - 2.25577e-5 * altitude_msl_m
     if base <= 0.0:
         return 0.0
-    return 1013.25 * (base**5.25588)
+    return 101325.0 * (base**5.25588)
 
 
 class SimulatedFlight:
@@ -106,6 +116,8 @@ class SimulatedFlight:
         self.pad_hold_s = pad_hold_s
 
         self.commands_received = []
+        self.unknown_commands = []
+        self.simp_received = []
 
         # Sensor zero offsets, moved by CMD,ZERO_BARO and CMD,ZERO_ACCEL.
         self.baro_offset_m = self.rng.uniform(-4.0, 4.0)
@@ -140,6 +152,7 @@ class SimulatedFlight:
         self._started = False
         self._t0 = None
         self._emitted_ticks = 0
+        self.clock_jumps = 0
         self._paths = []
 
     # ------------------------------------------------------------- lifecycle
@@ -170,6 +183,15 @@ class SimulatedFlight:
         """
         if not self._started:
             return
+
+        behind = now - (self._t0 + self._emitted_ticks * self.interval)
+        if behind > MAX_CATCHUP_S:
+            # The clock jumped, or this process was suspended. Skip the missed
+            # ticks rather than generating every one of them.
+            skipped = int((behind - MAX_CATCHUP_S) / self.interval)
+            self._t0 += skipped * self.interval
+            self.clock_jumps += 1
+
         while True:
             delivered_at = self._t0 + self._emitted_ticks * self.interval
             if delivered_at > now:
@@ -189,6 +211,7 @@ class SimulatedFlight:
         parts = [p.strip() for p in clean.split(",")]
 
         if len(parts) < 2 or parts[0] != "CMD":
+            self.unknown_commands.append(text)
             return False
 
         name = parts[1]
@@ -211,6 +234,14 @@ class SimulatedFlight:
         if name == "CAN7U_TELEM" and argument in ("ON", "OFF"):
             self.can7u_telem_on = argument == "ON"
             return True
+        if name == "SIMP":
+            self.simp_received.append(argument)
+            return True
+
+        # Well formed but not implemented by this flight software. Recorded so
+        # a test or an operator can see the difference between "never sent" and
+        # "sent to a vehicle that does not support it yet".
+        self.unknown_commands.append(text)
         return False
 
     # --------------------------------------------------------------- physics
@@ -405,7 +436,7 @@ class SimulatedFlight:
         r = self.rng
 
         altitude = self.altitude_m + self.baro_offset_m + r.gauss(0.0, 0.35)
-        pressure = barometric_hpa(self.altitude_m + PAD_ELEVATION_M) + r.gauss(0.0, 0.12)
+        pressure = barometric_pa(self.altitude_m + PAD_ELEVATION_M) + r.gauss(0.0, 12.0)
         temperature = 25.4 - 0.0065 * self.altitude_m + r.gauss(0.0, 0.15)
 
         load = 0.55 if self.state in (STATE_ASCENT, STATE_PAYLOAD_SEP) else 0.0
@@ -582,6 +613,16 @@ class SimulatedPath(TelemetrySource):
         return True
 
     def send_command(self, text):
+        """Transmit a command. True means the bytes went out, nothing more.
+
+        Whether the flight software recognises the command is a separate
+        question, answered by flight.send_command and visible in
+        flight.unknown_commands. A radio does not refuse to transmit a string
+        just because the far end will not understand it, and pretending
+        otherwise would make the ground station report a transmission failure
+        for what is really an unimplemented feature on the vehicle.
+        """
         if not self._running:
             return False
-        return self.flight.send_command(text)
+        self.flight.send_command(text)
+        return True

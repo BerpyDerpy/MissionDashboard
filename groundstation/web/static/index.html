@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARKA Mission Control</title>
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body data-link="down">
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="/static/assets/arka-logo.svg" alt="ARKA">
+    <span class="brand-sub">Mission Control</span>
+  </div>
+  <div class="topbar-institute">
+    <img class="institute-logo" src="/static/assets/cbit-logo.png" alt="Chaitanya Bharathi Institute of Technology">
+  </div>
+  <div class="topbar-flag-center">
+    <img class="flag-icon" src="/static/assets/india-flag.png" alt="India">
+  </div>
+  <div class="topbar-stats">
+    <div class="stat"><span class="stat-label">Team</span><span class="stat-value" id="teamId">--</span></div>
+    <div class="stat"><span class="stat-label">MET</span><span class="stat-value" id="met">--:--</span></div>
+    <div class="stat"><span class="stat-label">Packets</span><span class="stat-value" id="packets">0</span></div>
+    <div class="stat"><span class="stat-label">Last packet</span><span class="stat-value" id="packetCount">--</span></div>
+    <div class="stat"><span class="stat-label">UTC</span><span class="stat-value" id="gnssTime">--:--:--</span></div>
+  </div>
+  <div class="feed-state" id="feedState">
+    <span class="feed-dot"></span><span id="feedText">CONNECTING</span>
+  </div>
+</header>
+
+<!-- The single most important element on the page. When telemetry is not
+     current this is impossible to miss and every value below it is marked. -->
+<div class="freshness" id="freshness" data-level="nodata">
+  <span class="freshness-glyph" id="freshnessGlyph">o</span>
+  <span class="freshness-text" id="freshnessText">Awaiting telemetry</span>
+  <span class="freshness-age" id="freshnessAge"></span>
+</div>
+
+<section class="state-rail" id="stateRail" aria-label="Flight software state"></section>
+
+<main class="grid">
+
+  <!-- The two primary plots. Everything below them is secondary. -->
+  <section class="panel panel-chart span-2 primary">
+    <div class="panel-head">
+      <h2>Altitude vs time</h2>
+      <div class="panel-head-right">
+        <span class="chip">Apogee <b id="maxAlt">--</b> m</span>
+      </div>
+    </div>
+    <div class="chart-holder"><canvas id="chart-altitude"></canvas></div>
+  </section>
+
+  <section class="panel panel-chart span-2 primary">
+    <div class="panel-head">
+      <h2>Thrust curve</h2>
+      <span class="unit">N</span>
+      <div class="panel-head-right" id="thrustChips"></div>
+    </div>
+    <div class="chart-holder"><canvas id="chart-thrust"></canvas></div>
+    <!-- Derived, not telemetered. Said on screen so the number is never
+         mistaken for a measurement. -->
+    <div class="derived-note" id="thrustNote"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Telemetry</h2></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Attitude</h2></div>
+    <div class="tiles tiles-3" id="attitudeTiles"></div>
+    <div class="panel-head"><h2>Position</h2></div>
+    <div class="tiles" id="positionTiles"></div>
+  </section>
+
+  <section class="panel panel-chart">
+    <div class="panel-head"><h2>Pressure</h2><span class="unit">Pa</span></div>
+    <div class="chart-holder chart-small"><canvas id="chart-pressure"></canvas></div>
+  </section>
+
+  <section class="panel panel-chart">
+    <div class="panel-head"><h2>Temperature</h2><span class="unit">C</span></div>
+    <div class="chart-holder chart-small"><canvas id="chart-temperature"></canvas></div>
+  </section>
+
+  <section class="panel panel-chart">
+    <div class="panel-head"><h2>Acceleration</h2><span class="unit">m/s2</span></div>
+    <div class="legend" id="legend-accel"></div>
+    <div class="chart-holder chart-small"><canvas id="chart-accel"></canvas></div>
+  </section>
+
+  <section class="panel panel-chart">
+    <div class="panel-head"><h2>Spin rate</h2><span class="unit">deg/s</span></div>
+    <div class="chart-holder chart-small"><canvas id="chart-gyro"></canvas></div>
+  </section>
+
+  <section class="panel span-2">
+    <div class="panel-head"><h2>Links</h2></div>
+    <div class="links" id="links"></div>
+  </section>
+
+  <section class="panel span-4">
+    <div class="panel-head">
+      <h2>Command</h2>
+      <div class="panel-head-right" id="shutoffChip"></div>
+    </div>
+
+    <!-- Nothing can be transmitted until this is armed. Off at power up,
+         because transmitting outside our slot is a disqualifying offence. -->
+    <div class="tx-gate" id="txGate">
+      <div class="tx-gate-text">
+        <span class="tx-gate-title" id="txTitle">UPLINK INHIBITED</span>
+        <span class="tx-gate-sub" id="txSub">No command can be sent until the uplink is armed.</span>
+      </div>
+      <button class="tx-btn" id="txButton" type="button">ARM UPLINK</button>
+    </div>
+
+    <div class="cmd-groups" id="cmdGroups"></div>
+
+    <div class="panel-head" style="margin-top:14px"><h2>Command log</h2></div>
+    <div class="cmd-log" id="cmdLog"></div>
+  </section>
+
+  <section class="panel span-4">
+    <div class="panel-head"><h2>Packet integrity</h2></div>
+    <div class="tiles tiles-4" id="integrityTiles"></div>
+    <div class="notice" id="logNotice">
+      <b>Ground log is not the flight record.</b>
+      This CSV contains only packets received over RF. Gaps during link loss are
+      expected and normal. The onboard SD card is the authoritative record.
+    </div>
+    <div class="panel-head" style="margin-top:14px"><h2>Rejected packets</h2></div>
+    <div class="rejects" id="rejects"></div>
+  </section>
+
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Confirm</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-wire" id="modalWire"></div>
+    <label class="modal-phrase" id="modalPhraseRow" hidden>
+      <span>Type <b id="modalPhraseWord">CONFIRM</b> to proceed</span>
+      <input type="text" id="modalPhrase" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="modal-cancel" id="modalCancel">Cancel</button>
+      <button type="button" class="modal-go" id="modalGo">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

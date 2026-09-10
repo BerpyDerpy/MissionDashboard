@@ -1,0 +1,167 @@
+4.4. GROUND STATION DESIGN
+
+1. Objectives:
+Develop a modular ground station infrastructure
+Enable high-fidelity telemetry data acquisition
+Support multi-channel sensor monitoring
+Facilitate real-time and post-flight data analysis
+
+2. System Architecture:
+
+2.1	 Communication Infrastructure:
+
+2.1.1 Wireless Telemetry Framework:
+Primary Communication Protocol: dual-band digital telemetry, 868 MHz LoRa and 2.4 GHz XBee
+Communication Mode: Point-to-Point Digital Transmission
+Frequency Bands: 866 MHz (EBYTE E22-900T22S) and 2.4 GHz (XBee, 802.15.4 mode)
+Rocket primary telemetry is transmitted over both radios simultaneously and merged at the ground station, so a packet lost or corrupted on one band is recovered from the other. This link also carries the telecommand uplink.
+Separate link for CAN-7USAT telemetry, covering secondary payload sensor data, switched on and off by telecommand.
+Separate link to the Ground Control Unit for launchpad arming and remote ignition, independent of the telemetry channels.
+Unique network identifiers to prevent interference and ensure reliable communication.
+Transmission Characteristics:
+Data Rate: 250 kbps (XBee), approximately 1.8 kbps (LoRa at SF9, 125 kHz)
+Range: Line-of-sight <5 kilometers
+Dedicated Channels:
+ i. Rocket Primary Telemetry
+ii. CAN-7USAT Sensor Data
+iii. GCU Launchpad Control
+Each radio can be switched ON and OFF independently by telecommand, as required by the frequency assignment, so a link reported as interfering with another team can be silenced without losing the other.
+All radios use their MAIN channel by default. BACKUP is selected only on Mission Control's call.
+Transmission stops automatically 90 minutes after launch detection.
+
+2.1.2 Communication Module Configuration:
+EBYTE E22-900T22S (868 MHz) and 2.4 GHz XBee transceiver modules
+Assigned values for team 055, used exactly as printed on the assignment row:
+LoRa: 866.50 MHz main, 865.25 MHz backup, SF9, bandwidth 125 kHz, coding rate 4/5, sync word 0xB0
+XBee: Channel 19 (2445 MHz) main, Channel 12 (2410 MHz) backup, PAN ID 0x1030
+TX Power: +10 dBm on the pad, +14 dBm in flight
+Device ADDRESS and NETWORK ID programmed to the team number before flight
+The rules give the sync word as 0x80 + Team ID, which would be 0xB7 for team 055, but the assignment row states 0xB0 and the PAN ID independently agrees. The printed value is used. A radio programmed from the formula receives nothing while appearing perfectly healthy. On an SX126x, sync word 0xB0 must be written to the 16-bit register as 0xB404.
+The ground station reads back each module's address, network ID and channel and compares them against the assignment, which catches a ground radio mismatched with the rocket.
+
+2.2 Hardware Components:
+
+2.2.1 Ground Station Computing Platform:
+Processor: Intel i5 or AMD Ryzen 5
+RAM: 16 GB
+Storage: 512 GB NVMe SSD
+Operating System: Ubuntu 22.04 LTS/Windows 10 Professional
+
+2.2.2 Backup System: Single-board computer (Raspberry Pi 5) for failover telemetry decoding and visualization.
+2.2.3 Display Systems and Power:
+External monitor for graphical data visualization.
+Portable power supplies and external battery packs (High-capacity lithium-polymer battery pack) for sustained operation.
+
+2.2.4 Antenna Systems:
+Dual-band provision is required, as the primary telemetry link runs on 866 MHz and 2.4 GHz simultaneously.
+
+Primary Antenna (866 MHz): Yagi-Uda directional array
+Frequency: 866 MHz (compatible with EBYTE E22-900T22S)
+Number of Elements: 18
+Gain: 13.5 dBi
+Impedance: 50 ohms
+Polarization: Vertical
+Beamwidth: 28 degrees
+VSWR: 1.04
+Mechanical Features:
+Mast-elevated, handheld tracking
+Weather-Resistant Construction
+
+Secondary Antenna (2.4 GHz): High-Gain Directional Yagi
+Gain: 11.9 dBi
+Backup Antenna: Omnidirectional Patch Array
+360-Degree Coverage
+Interference Mitigation Capabilities
+
+Each radio has its own receiver and USB-to-serial adapter and is reported as an independent path, so an antenna or feedline fault on one band shows as that path degrading while the other continues.
+
+2.2.5 Vehicle Antenna (airborne counterpart):
+Quarter-wave monopole, 86.5 mm, 2.1 dBi, mounted on the E22 SMA connector.
+Omnidirectional: it radiates equally around the rocket body axis. Through boost, coast, tumble at apogee and spin under canopy the antenna is constantly changing orientation relative to the ground station, and a directional antenna would drop the link every time it pointed away. The monopole has no dead zone in the azimuth plane.
+Zero complexity: a wire cut to length, with no matching network, balun or tuning.
+Lightest possible option, under 1 gram.
+The modest 2.1 dBi gain is deliberate. High gain on a tumbling transmit antenna produces deep nulls in unpredictable directions.
+
+3. Telemetry and Sensor Integration:
+
+3.1 Data Acquisition Parameters:
+Sampling Frequencies of Primary Telemetry: 10 Hz
+Telemetry Format: IN-SPACe Annexure-2, 18 comma-separated fields per packet
+
+3.1.1 Monitored Sensor Channels:
+Altitude
+Atmospheric Pressure (pascals, 1 Pa resolution)
+Temperature
+Battery Voltage
+Orientation Angles (pitch, roll and yaw, carried in OPTIONAL_DATA at 0.1 degree resolution)
+Acceleration (X, Y, Z) and Gyroscope Spin Rate
+GPS Coordinates, Altitude and Satellite Count
+Flight Software State
+Acoustic Signature (post-processing)
+
+3.2 Acoustic Profiling Methodology:
+Microphone Array Configuration
+Distributed Sensor Placement
+Synchronized Sampling
+Frequency Range: 20 Hz - 20 kHz
+
+3.3 Data Management:
+Real-time visualization and logging via custom software.
+Every row is validated on arrival. A malformed packet is rejected outright and never reaches the display, the charts or the competition log. Faults in the identity fields reject the row, while other fields degrade individually, so one corrupt value does not discard the whole packet.
+Error correction: the first usable copy of a packet wins across the two radios, so a copy corrupted on one band is recovered from the other. An optional CRC-16/CCITT-FALSE carried in OPTIONAL_DATA is verified when present, as Annexure-2 defines no checksum. Duplicate arrivals are counted as evidence that both radios are live.
+Telemetry is marked stale at 1.0 s and lost at 3.0 s, and stale values are visibly marked, so old data is never read as current.
+Automatic CSV logging and timestamp synchronization for post-mission analysis. Three files are written: Flight_055.csv (the competition log, a header row plus Annexure-2 columns exactly, received packets only, written byte-for-byte as received), Flight_055_ground.csv (which radio delivered each packet), and Flight_055_events.log (state changes, commands, gaps and rejected rows).
+The competition log opens only when CMD,START_TELEM is issued after jury clearance. It contains only what arrived over RF, so it has gaps wherever the link dropped. The onboard SD card is the authoritative flight record.
+
+4. Software Ecosystem:
+
+ 4.1 Development Environment:
+Primary Programming Language: Python 3.9+
+Core Libraries: none. The ground station, including the web server and the charts, runs on the Python standard library alone, so it comes up on a bare interpreter with no installation step and no internet access.
+pyserial (required only by the physical serial path; the simulator, the replay mode and the test suite run without it)
+Every telemetry input sits behind one common interface, so moving from the simulator to real radios is an edit to a configuration file rather than a code change.
+
+4.2 Data Processing Algorithms:
+Real-time packet decode, validation and range checking
+Redundant-path merge and deduplication on packet count
+Link and data freshness monitoring, computed from the current clock and never cached, so a stalled process reports a lost link rather than a frozen nominal one
+Anomaly detection: out-of-range values, flight state regression, skipped states, packet gaps and flight computer restart
+Bounded chart history that preserves gaps, so missing data is drawn as a gap rather than interpolated across
+
+4.3 User Interface Design:
+Real-time telemetry visualization, served locally in a browser and updated at 10 Hz.
+Telemetry freshness banner, flight software state rail, and live altitude, pressure, temperature, acceleration and spin-rate charts.
+Acoustic frequency plots.
+System diagnostics (e.g., signal integrity, power status), with both primary-link radios reported separately so a silently dead radio is visible.
+Packet integrity panel listing rejected rows and the reason each was refused.
+Emergency alert notifications.
+
+4.4 Telecommand and Interlocks:
+Command set: CMD,START_TELEM, CMD,ZERO_BARO, CMD,ZERO_ACCEL, CMD,ROCKET_TELEM ON/OFF and CMD,CAN7U_TELEM ON/OFF, plus per-radio and per-channel control, simulation mode (SIM ENABLE, ACTIVATE, DISABLE and SIMP) and GCU arm, disarm and fire. Commands beyond the first seven are marked provisional on screen until agreed with the avionics team, as both ends must match exactly.
+Outcomes are reported as explicit (the vehicle acknowledged), inferred (telemetry changed as expected) or unconfirmable (success and a dead link are indistinguishable, as when a transmitter is switched off). Nothing is shown as successful merely because a button was pressed.
+Interlocks are enforced on the ground station rather than in the browser: a master uplink inhibit that is on by default, typed confirmation for hazardous commands, arm before fire with a 120 s expiry, and the 90-minute post-launch transmission countdown.
+
+5. Operational Protocols: 
+
+5.1 Pre-Launch Checklist:
+Configure and test the LoRa and XBee modules for signal integrity, reading back address, network ID and channel against the assignment.
+Confirm every radio is on its MAIN channel.
+Calibrate telemetry and acoustic systems using simulated data.
+Align and test antenna systems for maximum gain.
+Perform dry-run simulations of ground station operations, including a recorded replay.
+Confirm the uplink comes up inhibited.
+
+5.2 Launch Day Procedures:
+Conduct site surveys to identify interference sources.
+Align directional antennas with expected flight trajectory.
+Arm the uplink only when the transmission slot is called.
+Zero the barometer and accelerometer on the pad.
+Issue CMD,START_TELEM after jury clearance. This is what creates the competition log; nothing is written before it.
+Arm the GCU and issue the remote ignition command from the dashboard.
+Monitor telemetry streams in real-time for performance tracking, watching both primary-link radios individually and the 90-minute transmission countdown.
+Inhibit the uplink once operations are complete.
+
+5.3 Post-Mission Data Analysis:
+Correlate onboard data logs with transmitted telemetry.
+Evaluate transmission integrity and identify data loss points.
+Process acoustic data to construct a detailed sonic profile.

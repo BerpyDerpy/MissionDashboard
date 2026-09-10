@@ -225,12 +225,22 @@ def test_can7u_telem_toggle_shows_up_in_optional_data():
     assert decode(frames[-1].line).packet.optional.get("CAN7U") == "ON"
 
 
-def test_unknown_commands_are_rejected():
-    _, path = build()
+def test_a_command_the_vehicle_does_not_know_is_still_transmitted():
+    """Transmitting and being understood are different things.
 
-    assert path.send_command("CMD,LAUNCH_NOW") is False
-    assert path.send_command("hello") is False
-    assert path.send_command("CMD,ROCKET_TELEM,MAYBE") is False
+    The path reports that the bytes went out. The flight software separately
+    reports that it did not recognise them. Reporting a transmit failure for an
+    unimplemented feature would send an operator hunting a radio fault that
+    does not exist.
+    """
+    flight, path = build()
+
+    assert path.send_command("CMD,LAUNCH_NOW") is True
+    assert path.send_command("CMD,ROCKET_TELEM,MAYBE") is True
+    assert path.send_command("hello") is True
+
+    assert len(flight.unknown_commands) == 3
+    assert flight.send_command("CMD,LAUNCH_NOW") is False
 
 
 def test_a_stopped_path_will_not_transmit():
@@ -359,6 +369,22 @@ def test_a_stopped_path_stops_receiving_while_the_other_continues():
 
     assert frames["LORA"] == []
     assert frames["XBEE"]
+
+
+def test_a_clock_jump_does_not_generate_a_lifetime_of_packets():
+    """A suspended host waking up must not freeze the display catching up."""
+    flight, path = build()
+    run(path, until=5.0)
+
+    # Fifty years later, as happens when an injected clock meets a wall clock,
+    # or when a laptop lid opens.
+    frames = path.poll(now=1.6e9)
+
+    assert len(frames) < 200
+    assert flight.clock_jumps == 1
+
+    # And it keeps running normally from there.
+    assert path.poll(now=1.6e9 + 1.0)
 
 
 def test_faults_are_reproducible_for_a_given_seed():
@@ -490,6 +516,7 @@ def test_factory_rejects_an_unknown_kind():
         create_source("radio_telepathy")
 
 
-def test_factory_says_the_hardware_path_is_not_ready_yet():
-    with pytest.raises(NotImplementedError):
+def test_the_factory_needs_a_port_for_a_hardware_source():
+    """The hardware path exists now. It just will not guess which port."""
+    with pytest.raises(TypeError):
         create_source("lora_serial")

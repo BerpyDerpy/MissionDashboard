@@ -1,0 +1,160 @@
+10. FLIGHT SOFTWARE OVERVIEW
+The ARKA Flight Software (FSW) is responsible for acquiring, processing, and transmitting telemetry data throughout all phases of flight. Running onboard the flight computer, the software continuously samples sensor data at a fixed frequency, performs validation and filtering operations, executes mission-state transitions, records telemetry to onboard storage, and transmits real-time data to the ground station.
+
+
+The flight software is designed around a finite state machine architecture, ensuring predictable behavior and reliable recovery during mission-critical operations. State transitions are determined using altitude, acceleration, pressure, orientation, and timing data obtained from onboard sensors.
+
+Kalman Filter will be used during the evaluation of the data from the sensor due to the following reasons:
+Accurate apogee deployment time.
+Apogee determination immune to transonic effects.
+Provides reasonable accuracy at altitudes exceeding the pressure sensor range by falling back to using only the acceleration measurement.
+Accelerations exceeding the accelerometer’s range do not affect accuracy of apogee time.
+Works in a common low end microcontroller.
+
+Velocity Estimation Note: The flight computer utilizes velocity data processed through Kalman filtering exclusively for onboard apogee detection logic. In adherence to Annexure-2 telemetry specifications, velocity is excluded from the primary CSV structure and is not transmitted or recorded as a standalone data column. If mission requirements dictate, this information may be incorporated into the OPTIONAL DATA field.
+
+
+
+
+
+
+
+POWER ON / BOOT: The flight computer initialises all onboard peripherals, establishes communication interfaces, loads configuration parameters and performs startup diagnostics.
+
+
+SENSOR INITIALISATION: All onboard sensors are initialised and validated. The SD card storage system is mounted and system health checks are performed. 
+
+
+LAUNCH PAD MODE: The system enters standby mode and continuously monitors sensor data while awaiting launch. Telemetry transmission and ground-station CSV logging are not active by default at power-on. Both are enabled only after the operator issues following jury clearance 
+Simultaneously, the Mission Control Dashboard receives and displays live rail-angle data streamed from the Ground Control Unit (GCU), allowing the operator to confirm the launch rail is at the target angle and mechanically locked before clearance is given. Sensor zeroing commands may be issued from the dashboard during this stage. After jury clearance, telemetry is started and the GCU is armed locally. The remote launch command is then issued from the dashboard (see Section E, GCU / Launchpad Interface).
+
+
+ASCENT: The flight software continuously acquires sensor measurements, executes Kalman filter-based sensor fusion, logs telemetry to onboard storage, and transmits telemetry packets to the ground station. 
+
+
+PAYLOAD SEPARATION / APOGEE: The software detects apogee conditions using filtered altitude and internal velocity estimates from the Kalman filter. Upon reaching apogee, the appropriate deployment sequence is executed and the mission state is updated accordingly.
+
+
+DESCENT: During descent, the system continues telemetry transmission, sensor monitoring and onboard data logging. Flight parameters are continuously evaluated to ensure proper recovery-system performance.
+
+
+LANDING: landing is determined using acceleration, altitude, and GNSS measurements. Final telemetry packets are transmitted and all mission data is securely stored to onboard memory.
+
+ERROR HANDLING & RECOVERY: In the event of sensor failures, communication anomalies, processor resets, or unexpected operating conditions, fault-detection routines are executed. Recovery procedures attempt to restore normal operation while preserving critical mission data. 
+
+
+GROUND STATION OPERATIONS: The Mission Control Dashboard receives telemetry packets, validates incoming data, updates mission status displays, generates warnings, plots real-time graphs, stores telemetry logs in CSV format and supports post-flight replay and analysis. 
+All software states continuously contribute to telemetry generation, onboard data logging, and mission status evaluation throughout the flight timeline.
+B. STATE MACHINE
+Code
+State Name
+Description
+0
+BOOT
+System initialisation
+1
+TEST_MODE
+Sensor calibration and validation
+2
+LAUNCH_PAD
+Standby, awaiting launch
+3
+ASCENT
+Powered / unpowered ascent
+4
+PAYLOAD_SEP
+Apogee detection / payload separation
+5
+DESCENT
+Descent under recovery
+6
+AEROBRAKE_RELEASE
+Aerobrake / secondary deployment event
+7
+IMPACT
+Landing / impact detected
+
+STATE 0 - BOOT:
+Flight computer initialises all onboard systems, communication interfaces, and storage devices. Health checks are performed before transitioning to STATE 1.
+
+STATE 1 - TEST MODE:
+ All sensors are initialised, calibrated, and validated. System readiness is confirmed before launch operations begin.
+STATE 2 - LAUNCH PAD:
+Vehicle holds in standby awaiting launch command. Telemetry begins on receipt of CMD,START_TELEM. The ground station displays live rail-angle data from the GCU. The operator confirms the target angle is reached and the locking pin is engaged. Following jury clearance, the GCU is armed and the remote ignition command is issued from the Mission Control Dashboard.
+STATE 3 - ASCENT:
+All sensors operate at full sampling rates. Sensor fusion runs continuously. Telemetry is transmitted to the ground station throughout ascent.
+STATE 4 - PAYLOAD SEPARATION:
+Apogee is detected from filtered altitude and velocity estimates. Payload deployment is executed and mission state is updated.
+STATE 5 - DESCENT:
+Altitude, acceleration, and orientation are monitored continuously. Recovery system performance is tracked and telemetry is transmitted throughout descent.
+STATE 6 -RECOVERY:
+Recovery deployment events are executed according to predefined altitude and velocity conditions.
+STATE 7 - IMPACT:
+Impact is detected from acceleration and altitude thresholds. Final telemetry packets are transmitted and all mission data is secured to onboard storage.
+
+C. SAMPLING RATE
+The ARKA avionics system operates at a sampling frequency of 10 Hz. All onboard sensors are sampled at this rate, and telemetry packets are generated and transmitted to the ground station at the same frequency.
+The selected sampling rate provides sufficient temporal resolution for monitoring flight dynamics while maintaining reliable telemetry transmission and low communication bandwidth utilization.
+Sampling Frequency: 10 Hz
+Telemetry Transmission Rate: 10 Hz
+Telemetry Format: IN-SPACe Annexure-2 Compliant
+The Mission Control Dashboard receives, validates, visualizes, and logs telemetry packets in real time for mission monitoring and post-flight analysis.
+
+All flight telemetry is stored onboard using a high-endurance microSD card and simultaneously transmitted to the ground station over the EBYTE E22-900T22S LoRa radio link, ensuring mission data is preserved through two independent channels.
+Telemetry is recorded in CSV format conforming to the IN-SPACe Annexure-2 structure. Stored parameters include altitude, pressure, temperature, battery voltage, GNSS coordinates and satellite count, accelerometer measurements, gyroscope spin rate, flight software state, and optional mission-specific fields.
+
+Telemetry packet structure:
+TEAM-ID, TIMESTAMP, PACKET_COUNT, ALTITUDE, PRESSURE,
+TEMPERATURE, VOLTAGE, GNSS_TIME, GNSS_LAT, GNSS_LON,
+GNSS_ALT, GNSS_SATS, ACCEL_X, ACCEL_Y, ACCEL_Z,
+GYRO_SPIN_RATE, FSW_STATE, OPTIONAL_DATA
+
+OPTIONAL_DATA FIELD: 
+Attitude data is carried in this field using a semicolon-delimited key-value format: PITCH:<deg>;ROLL:<deg>;YAW:<deg>. Values are resolved to 0.1°. Additional derived parameters - Kalman-filtered altitude, system flags -  may be appended using the same delimiter without disrupting the mandatory field structure.
+Ground station log: 
+The ground station writes a file named Flight_<TEAM_ID>.csv, created only after the operator issues CMD,START_TELEM following jury clearance. The ground log contains only packets successfully received over the RF link, rows corresponding to link-loss periods are absent. The onboard SD card remains the authoritative flight record.
+Storage capacity: 
+At 1 Hz with an average packet size of 140 bytes, a typical 5-minute flight generates approximately 42 KB. A standard 16 GB SD card accommodates effectively unlimited flights for competition operations.
+E. TELEMETRY AND TELECOMMAND
+Radio Architecture:
+The system employs a three-link radio architecture, with each link serving a distinct and independent function:
+Link 1:  Rocket ↔ Ground Station (primary telemetry)
+
+EBYTE E22-900T22S LoRa module on the rocket, paired with a corresponding E22-900T22S at the ground station. Both modules are configured to operate at 866 MHz - within India's WPC licence-free ISM band of 865-867 MHz. Device ADDRESS and NETWORK ID are 
+programmed to the team number before flight and declared at CDR stage. This link carries all Annexure-2 telemetry downlink and all ASCII telecommands uplink.
+Link 2:  CAN-7USAT (secondary telemetry)
+
+ A separate E22-900T22S link operating on a distinct ADDRESS and NETWORK ID, used for secondary payload telemetry. Enabled and disabled via ground station command. Operates independently of Link 1 - a failure or interference event on Link 1 does not affect Link 2 operation.
+Link 3:  GCU ↔ Ground Station / Rocket (launchpad control)
+
+A dedicated bidirectional link between the Ground Control Unit and the Mission Control Dashboard, carrying real-time rail-angle data to the dashboard and the remote launch command in the reverse direction. Entirely independent of the E22-900T22S telemetry channels. 
+A one-way LoRa sub-link from the GCU to the rocket's ignition receiver transmits the fire command exclusively during the ignition sequence. This sub-link operates on a separate channel from Link 1 and Link 2, preventing any interference with flight telemetry.
+
+CMD,START_TELEM\r\n
+Starts telemetry transmission and SD logging
+CMD,ZERO_BARO\r\n
+Sets current altitude as zero reference (pad calibration)
+CMD,ZERO_ACCEL\r\n
+Calibrates accelerometer offsets at pad
+CMD,ROCKET_TELEM,ON\r\n
+Enables primary rocket telemetry
+CMD,ROCKET_TELEM,OFF\r\n
+Disables primary rocket telemetry
+CMD,CAN7U_TELEM,ON\r\n
+Enables CAN-7USAT secondary telemetry
+CMD,CAN7U_TELEM,OFF\r\n
+Disables CAN-7USAT secondary telemetry
+
+F. SIMULATION MODE STRATEGY
+
+
+ 1. The SIM commands, ENABLE and ACTIVATE, will be sent to the communication module of the onboard flight computer to activate the simulation mode. 
+
+
+2. Once the simulation mode is activated, the pressure sensor data will be overridden. The flight software will use the pressure data sent using the SIMP command to calculate the altitude. The pressure data will be taken from a .csv file. 
+
+
+3. The other sensor values such as tilt, acceleration, orientation, etc. will not be affected due to the transition between flight and simulation mode. These sensor values will keep getting collected and processed by flight software.. 
+
+
+4. Using the SIM command, DISABLE, will be sent to the microcontroller to switch the payload back to flight mode. Flight software will thereupon resume using the pressure data collected from the sensor.

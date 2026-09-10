@@ -33,7 +33,7 @@ Design rules that the rest of the ground station depends on:
 
 Units assumed by the range checks (see UNITS_NOTE below):
     ALTITUDE, GNSS_ALT   metres
-    PRESSURE             hPa
+    PRESSURE             pascals, 1 Pa resolution
     TEMPERATURE          degrees Celsius
     VOLTAGE              volts
     ACCEL_X/Y/Z          m/s^2
@@ -48,9 +48,10 @@ from typing import Dict, List, Optional
 import re
 
 UNITS_NOTE = (
-    "PRESSURE is assumed to be hPa and ACCEL_* m/s^2. Annexure-2 does not state "
-    "either. If the flight software sends Pa or g, change EXPECTED_RANGES only, "
-    "the codec itself is unit agnostic."
+    "PRESSURE is pascals at a resolution of 1 Pa, which the competition states "
+    "explicitly. ACCEL_* is still assumed to be m/s^2, which it does not state. "
+    "The codec is unit agnostic: only EXPECTED_RANGES and the encode format "
+    "depend on the choice."
 )
 
 FIELD_NAMES = [
@@ -76,9 +77,11 @@ FIELD_NAMES = [
 
 FIELD_COUNT = len(FIELD_NAMES)
 
-# Section B of the flight software overview. Note that the state 6 name is taken
-# from the Section B table (AEROBRAKE_RELEASE). The prose further down that
-# document calls the same state RECOVERY. The table is treated as authoritative.
+# Section B of the flight software overview, with the state 6 spelling taken
+# from the competition document (AEROBREAK_RELEASE). overview.txt spells it
+# AEROBRAKE_RELEASE in its table and calls it RECOVERY in the prose below. The
+# competition document wins, since that is what the judges read. Only the
+# display name varies; the code is what travels in the packet.
 STATE_NAMES = {
     0: "BOOT",
     1: "TEST_MODE",
@@ -86,7 +89,7 @@ STATE_NAMES = {
     3: "ASCENT",
     4: "PAYLOAD_SEP",
     5: "DESCENT",
-    6: "AEROBRAKE_RELEASE",
+    6: "AEROBREAK_RELEASE",
     7: "IMPACT",
 }
 
@@ -97,7 +100,7 @@ MAX_STATE = 7
 # shown to the operator, it is just marked as questionable.
 EXPECTED_RANGES = {
     "ALTITUDE": (-500.0, 50000.0),
-    "PRESSURE": (0.0, 1200.0),
+    "PRESSURE": (0.0, 120000.0),
     "TEMPERATURE": (-80.0, 85.0),
     "VOLTAGE": (0.0, 30.0),
     "GNSS_LAT": (-90.0, 90.0),
@@ -629,7 +632,7 @@ def encode(packet, with_crc=False):
         _fmt(packet.timestamp, ".1f"),
         str(packet.packet_count),
         _fmt(packet.altitude, ".2f"),
-        _fmt(packet.pressure, ".2f"),
+        _fmt(packet.pressure, ".0f"),
         _fmt(packet.temperature, ".2f"),
         _fmt(packet.voltage, ".2f"),
         packet.gnss_time,

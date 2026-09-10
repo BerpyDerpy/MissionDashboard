@@ -21,7 +21,7 @@ from groundstation.packet import (
 )
 
 GOOD = (
-    "055,12.4,124,1204.55,876.21,14.30,11.82,09:41:22,17.385000,78.486700,"
+    "055,12.4,124,1204.55,87621,14.30,11.82,09:41:22,17.385000,78.486700,"
     "1210.40,11,0.120,-0.340,9.790,2.10,3,PITCH:2.4;ROLL:-1.1;YAW:181.0"
 )
 
@@ -33,7 +33,7 @@ def make_packet(**overrides):
         packet_count=124,
         fsw_state=3,
         altitude=1204.55,
-        pressure=876.21,
+        pressure=87621.0,
         temperature=14.3,
         voltage=11.82,
         gnss_time="09:41:22",
@@ -275,12 +275,12 @@ def test_bad_non_critical_field_keeps_the_packet():
 
 
 def test_out_of_range_value_is_suspect_but_shown():
-    row = GOOD.replace(",876.21,", ",99999.00,")
+    row = GOOD.replace(",87621,", ",900000,")
     result = decode(row)
 
     assert result.usable
     assert result.severity == Severity.SUSPECT
-    assert result.packet.pressure == 99999.0
+    assert result.packet.pressure == 900000.0
 
 
 def test_unexpected_team_id_is_flagged_but_usable():

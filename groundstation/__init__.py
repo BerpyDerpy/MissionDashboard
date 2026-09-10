@@ -1,3 +1,13 @@
-"""ARKA mission control ground station."""
+"""
+ARKA mission control ground station.
 
-TEAM_ID = "055"
+    groundstation.config          every operator tunable setting
+    groundstation.radio_config    the team 055 radio assignment
+    groundstation.packet          the Annexure-2 codec
+    groundstation.sources         telemetry inputs behind one interface
+    groundstation.core            links, merging, state, history, logging
+    groundstation.web             the local dashboard
+    groundstation.build           a running station from a Config
+
+Nothing here holds settings. Config does.
+"""
