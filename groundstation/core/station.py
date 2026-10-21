@@ -120,6 +120,28 @@ class GroundStation:
         )
         return source
 
+    def apply_settings(self, config):
+        """Take the live tunable values from a Config without rebuilding.
+
+        Identity, logging, history size and the sources are deliberately not
+        touched. Changing any of those means a new station, because a running
+        logger renamed halfway through a flight is two half logs, not one.
+        """
+        self.config = config
+        self.stale_after = config.stale_after_s
+        self.lost_after = config.lost_after_s
+        for link in self.monitor.links.values():
+            for path in link.paths:
+                path.stale_after = config.stale_after_s
+                path.lost_after = config.lost_after_s
+        for aggregator in self.aggregators.values():
+            aggregator.require_crc = config.require_crc
+            aggregator.dedup_window = config.dedup_window
+        for spec in self.commands.table.values():
+            spec.timeout_s = config.command_timeout_s
+        self.arm_expiry_s = config.arm_expiry_s
+        self.simulation.set_rate(config.sim_pressure_rate_hz)
+
     def start(self, now=None):
         now = time.time() if now is None else now
         self.started_at = now
@@ -369,6 +391,7 @@ class GroundStation:
                 # The single most important flag on the whole display. When this
                 # is False every value on screen is history, not the present.
                 "current": age is not None and age <= self.stale_after,
+                "lost": age is not None and age > self.lost_after,
                 "packets": len(self.history),
                 "max_altitude": self.history.max_altitude,
             },

@@ -22,6 +22,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .. import settings
+from ..build import simulated_only
+from ..config import save_config
 from .api import build_payload
 
 STATIC_DIRECTORY = os.path.join(os.path.dirname(__file__), "static")
@@ -38,6 +41,12 @@ CONTENT_TYPES = {
     ".png": "image/png",
 }
 
+RESTART_PHRASE = "RESTART"
+
+
+class RestartRefused(Exception):
+    pass
+
 
 class StationRunner:
     """Polls the ground station on its own thread.
@@ -48,19 +57,42 @@ class StationRunner:
     an operator distrust the screen.
     """
 
-    def __init__(self, station, config=None):
+    def __init__(
+        self,
+        station,
+        config=None,
+        factory=None,
+        on_start=None,
+        settings_path=None,
+        saved_config=None,
+    ):
+        """config is what is running. saved_config is what the settings file
+        says, which can differ: command line flags override the file for this
+        run only, and a change that needs a restart is saved before it runs.
+
+        factory builds a new station from a Config and is what makes an in
+        place restart possible. on_start is called with each station the
+        runner starts, under the lock.
+        """
         from ..config import Config
 
         config = config if config is not None else Config()
         self.config = config
+        self.saved_config = saved_config if saved_config is not None else config
         self.station = station
+        self.factory = factory
+        self.on_start = on_start
+        self.settings_path = settings_path
+        self._apply_timing(config)
+        self.lock = threading.Lock()
+        self.running = False
+        self._thread = None
+
+    def _apply_timing(self, config):
         self.interval = 1.0 / config.poll_hz
         self.push_interval = 1.0 / config.push_hz
         self.chart_every = config.chart_every
         self.max_chart_points = config.max_chart_points
-        self.lock = threading.Lock()
-        self.running = False
-        self._thread = None
 
     def start(self):
         if self.running:
@@ -68,6 +100,8 @@ class StationRunner:
         self.running = True
         with self.lock:
             self.station.start()
+            if self.on_start is not None:
+                self.on_start(self.station, self.config)
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
 
@@ -109,6 +143,92 @@ class StationRunner:
         with self.lock:
             return self.station.simulation.load(path)
 
+    # --------------------------------------------------------------- settings
+
+    def restart_phrase(self):
+        """The word an operator must type before a restart, or None.
+
+        Restarting clears the history on screen and reopens the logs. Against
+        the simulator that costs nothing. With a flight log open on real radios
+        it is worth a deliberate act, the same as a drastic command.
+        """
+        if self.station.logger.armed and not simulated_only(self.config.sources):
+            return RESTART_PHRASE
+        return None
+
+    def settings(self):
+        with self.lock:
+            described = settings.describe(
+                self.config, self.saved_config, self.settings_path
+            )
+            described["can_restart"] = self.factory is not None
+            described["restart_phrase"] = self.restart_phrase()
+            return described
+
+    def discover_files(self):
+        return settings.discover(self.saved_config)
+
+    def update_settings(self, changes):
+        """Validate, save and apply. Raises SettingsError and changes nothing
+        if any part of the request is unusable."""
+        with self.lock:
+            candidate = settings.merge(self.saved_config, changes)
+            if self.settings_path:
+                save_config(candidate, self.settings_path)
+            self.saved_config = candidate
+
+            applied = [
+                name
+                for name in settings.differing(self.config, candidate, settings.LIVE)
+                if name in changes
+            ]
+            if applied:
+                self.config = settings.with_live_values(self.config, candidate, applied)
+                self.station.apply_settings(self.config)
+                self._apply_timing(self.config)
+                self.station.logger.log_event(
+                    "SETTINGS",
+                    ", ".join(
+                        "%s=%s" % (name, getattr(self.config, name)) for name in applied
+                    ),
+                )
+
+            return {
+                "applied": applied,
+                "pending_restart": settings.differing(
+                    self.config, candidate, settings.RESTART
+                ),
+                "saved_to": self.settings_path,
+            }
+
+    def restart(self, confirm=None):
+        """Rebuild the station from the saved settings, in place.
+
+        The new station is built before the old one is stopped, so a build that
+        fails leaves the running station exactly as it was.
+        """
+        if self.factory is None:
+            raise RestartRefused(
+                "this ground station cannot rebuild itself, restart it from the terminal"
+            )
+        with self.lock:
+            phrase = self.restart_phrase()
+            if phrase and confirm != phrase:
+                raise RestartRefused("type %s to confirm the restart" % phrase)
+
+            replacement = self.factory(self.saved_config)
+            self.station.logger.log_event(
+                "RESTART", "station rebuilt from the saved settings"
+            )
+            self.station.stop()
+            self.station = replacement
+            self.config = self.saved_config
+            self._apply_timing(self.config)
+            replacement.start()
+            if self.on_start is not None:
+                self.on_start(replacement, self.config)
+        return True
+
     def command_table(self):
         with self.lock:
             return [
@@ -148,6 +268,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._serve_snapshot()
         if path == "/commands":
             return self._serve_json(200, {"commands": self.runner.command_table()})
+        if path == "/settings":
+            return self._serve_json(200, self.runner.settings())
+        if path == "/settings/files":
+            return self._serve_json(200, self.runner.discover_files())
         if path.startswith("/static/"):
             return self._serve_file(path[len("/static/") :])
 
@@ -177,8 +301,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._post_transmit(request)
         if path == "/sim/profile":
             return self._post_sim_profile(request)
+        if path == "/settings":
+            return self._post_settings(request)
+        if path == "/settings/restart":
+            return self._post_restart(request)
 
         self.send_error(404)
+
+    def _post_settings(self, request):
+        try:
+            result = self.runner.update_settings(request.get("values"))
+        except settings.SettingsError as error:
+            return self._serve_json(
+                400, {"error": "settings not saved", "problems": error.problems}
+            )
+        except OSError as error:
+            return self._serve_json(
+                500, {"error": "could not write the settings file: %s" % error}
+            )
+        return self._serve_json(200, result)
+
+    def _post_restart(self, request):
+        try:
+            self.runner.restart(request.get("confirm"))
+        except RestartRefused as error:
+            return self._serve_json(409, {"error": str(error)})
+        except (OSError, ValueError, KeyError) as error:
+            return self._serve_json(
+                400, {"error": "restart failed, still running the old settings: %s" % error}
+            )
+        return self._serve_json(200, {"restarted": True})
 
     def _post_command(self, request):
         key = request.get("key")
@@ -268,33 +420,55 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Connection", "keep-alive")
         self.end_headers()
 
-        interval = self.runner.push_interval
-        chart_every = self.runner.chart_every
         tick = 0
 
         try:
             while self.runner.running:
-                payload = self.runner.payload(include_charts=tick % chart_every == 0)
+                # Read every time round, so a rate changed in settings reaches
+                # pages that are already open.
+                charts = tick % self.runner.chart_every == 0
+                payload = self.runner.payload(include_charts=charts)
                 self.wfile.write(
                     ("data: " + json.dumps(payload) + "\n\n").encode("utf-8")
                 )
                 self.wfile.flush()
                 tick += 1
-                time.sleep(interval)
+                time.sleep(self.runner.push_interval)
         except (BrokenPipeError, ConnectionResetError):
             # The operator closed the tab. Not an error.
             return
 
 
-def serve(station, host=None, port=None, config=None):
-    """Start the dashboard server. Returns the runner and the server."""
+def serve(
+    station,
+    host=None,
+    port=None,
+    config=None,
+    factory=None,
+    on_start=None,
+    settings_path=None,
+    saved_config=None,
+):
+    """Start the dashboard server. Returns the runner and the server.
+
+    Without a factory the settings page can still change live values, but a
+    restart has to happen from the terminal. Without a settings_path changes
+    last until the process exits.
+    """
     from ..config import Config
 
     config = config if config is not None else getattr(station, "config", None) or Config()
     host = config.host if host is None else host
     port = config.port if port is None else port
 
-    runner = StationRunner(station, config)
+    runner = StationRunner(
+        station,
+        config,
+        factory=factory,
+        on_start=on_start,
+        settings_path=settings_path,
+        saved_config=saved_config,
+    )
     handler = type("BoundHandler", (DashboardHandler,), {"runner": runner})
     server = ThreadingHTTPServer((host, port), handler)
     runner.start()

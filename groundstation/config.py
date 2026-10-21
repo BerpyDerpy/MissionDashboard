@@ -21,6 +21,7 @@ flight is exactly the kind of surprise this file exists to prevent.
 """
 
 import json
+import os
 from dataclasses import dataclass, field, fields
 from typing import List
 
@@ -114,6 +115,21 @@ class Config:
             )
         if self.history_capacity < 100:
             problems.append("history_capacity is too small to chart a flight")
+        for name in (
+            "vehicle_mass_kg",
+            "thrust_window_s",
+            "command_timeout_s",
+            "arm_expiry_s",
+            "sim_pressure_rate_hz",
+        ):
+            if getattr(self, name) <= 0:
+                problems.append("%s must be positive" % name)
+        if self.dedup_window < 1:
+            problems.append("dedup_window must be at least 1 packet")
+        if self.chart_every < 1:
+            problems.append("chart_every must be at least 1")
+        if self.max_chart_points < 100:
+            problems.append("max_chart_points is too small to draw a flight")
         if not self.sources:
             problems.append("no sources configured, the ground station would be deaf")
 
@@ -168,12 +184,28 @@ def load_config(path):
     return config_from_dict(values).check()
 
 
+def config_to_dict(config):
+    """Every setting as plain JSON safe values. Sources are copied, not shared."""
+    values = {f.name: getattr(config, f.name) for f in fields(Config)}
+    values["sources"] = [dict(entry) for entry in config.sources]
+    return values
+
+
+def save_config(config, path):
+    """Write a Config out so load_config reads back exactly the same thing.
+
+    Written to a temporary file and moved into place, so a crash halfway through
+    a save leaves the previous settings rather than half a JSON object.
+    """
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(config_to_dict(config), handle, indent=2)
+        handle.write("\n")
+    os.replace(temporary, path)
+    return path
+
+
 def write_example(path):
     """Write a commented starting point. JSON has no comments, so the keys are
     simply all present with their defaults, which is its own documentation."""
-    config = Config()
-    values = {f.name: getattr(config, f.name) for f in fields(Config)}
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(values, handle, indent=2)
-        handle.write("\n")
-    return path
+    return save_config(Config(), path)

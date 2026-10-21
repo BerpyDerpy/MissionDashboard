@@ -2,6 +2,7 @@
 ARKA mission control ground station.
 
     groundstation.config          every operator tunable setting
+    groundstation.settings        which settings the dashboard may change, and when
     groundstation.radio_config    the team 055 radio assignment
     groundstation.packet          the Annexure-2 codec
     groundstation.sources         telemetry inputs behind one interface

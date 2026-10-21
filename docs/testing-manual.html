@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 Dashboard Test Procedure</title>
+<script>
+  try { var t = localStorage.getItem("manual-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+:root {
+  --page: #0b0d10;
+  --panel: #14171c;
+  --raised: #1b1f25;
+  --line: #262a31;
+  --edge: #3a3f47;
+  --ink: #eceef1;
+  --ink-2: #a7aeb8;
+  --muted: #858c97;
+  --off: #4f5660;
+  --accent: #ff9933;
+  --on-accent: #1a1206;
+  --good: #2fbf4a;
+  --warning: #f5b324;
+  --serious: #ef8a5f;
+  --critical: #f0605d;
+  --good-bg: rgba(47, 191, 74, 0.12);
+  --warning-bg: rgba(245, 179, 36, 0.13);
+  --critical-bg: rgba(240, 96, 93, 0.13);
+  --blue: #5aa2f0;
+  --blue-bg: rgba(90, 162, 240, 0.14);
+  --term-bg: #07080a;
+  --term-ink: #d5d9df;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme="light"] {
+  --page: #f3f2ee;
+  --panel: #ffffff;
+  --raised: #f7f7f4;
+  --line: #e2e1db;
+  --edge: #c9c8c0;
+  --ink: #101114;
+  --ink-2: #4b4f57;
+  --muted: #61656d;
+  --off: #a9aaa6;
+  --accent: #b85c00;
+  --on-accent: #ffffff;
+  --good: #0a7a1f;
+  --warning: #8a5a00;
+  --serious: #a8441b;
+  --critical: #b42323;
+  --good-bg: rgba(10, 122, 31, 0.10);
+  --warning-bg: rgba(138, 90, 0, 0.10);
+  --critical-bg: rgba(180, 35, 35, 0.09);
+  --blue: #1f5fb0;
+  --blue-bg: rgba(31, 95, 176, 0.10);
+  --term-bg: #15181d;
+  --term-ink: #d5d9df;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --page: #f3f2ee;
+    --panel: #ffffff;
+    --raised: #f7f7f4;
+    --line: #e2e1db;
+    --edge: #c9c8c0;
+    --ink: #101114;
+    --ink-2: #4b4f57;
+    --muted: #61656d;
+    --off: #a9aaa6;
+    --accent: #b85c00;
+    --on-accent: #ffffff;
+    --good: #0a7a1f;
+    --warning: #8a5a00;
+    --serious: #a8441b;
+    --critical: #b42323;
+    --good-bg: rgba(10, 122, 31, 0.10);
+    --warning-bg: rgba(138, 90, 0, 0.10);
+    --critical-bg: rgba(180, 35, 35, 0.09);
+    --blue: #1f5fb0;
+    --blue-bg: rgba(31, 95, 176, 0.10);
+    --term-bg: #15181d;
+    --term-ink: #d5d9df;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px 96px; }
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 6px;
+  overflow-wrap: anywhere;
+}
+b { font-weight: 650; }
+h3 { font-size: 17px; margin: 28px 0 10px; }
+p { margin: 0 0 10px; }
+
+/* ------------------------------------------------------------ sticky bar */
+.top { position: sticky; top: 0; z-index: 10; background: var(--page); border-bottom: 1px solid var(--line); }
+.top-inner { max-width: 1060px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 14px; }
+.top-title { font-weight: 700; white-space: nowrap; }
+.top-title span { color: var(--accent); }
+.pills { display: flex; gap: 6px; flex: 1; justify-content: center; }
+.pills a {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  text-decoration: none;
+  color: var(--ink-2);
+  border: 2px solid var(--edge);
+  background: var(--panel);
+}
+.pills a:hover { border-color: var(--accent); color: var(--ink); }
+.pills a.done { background: var(--good); border-color: var(--good); color: var(--page); }
+.pills a.partial { border-color: var(--warning); color: var(--warning); }
+.count { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.btn-s {
+  font: inherit; font-size: 13px;
+  color: var(--ink-2); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 10px; cursor: pointer; white-space: nowrap;
+}
+.btn-s:hover { border-color: var(--accent); color: var(--ink); }
+
+.hero { padding: 44px 0 8px; }
+.hero h1 { font-size: 36px; line-height: 1.12; margin: 0 0 10px; letter-spacing: -0.02em; }
+.hero p { color: var(--ink-2); font-size: 18px; max-width: 60ch; }
+
+/* ----------------------------------------------------------- pipeline */
+.pipe { display: flex; align-items: stretch; gap: 0; }
+.node {
+  flex: 1 1 0;
+  padding: 10px 8px;
+  text-align: center;
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  color: var(--muted);
+}
+.node small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.node.lit { border-color: var(--accent); color: var(--ink); background: var(--panel); box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.10); }
+.node.lit small { color: var(--ink-2); }
+.node.air { background: transparent; border-style: dashed; }
+.hop { flex: 0 0 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; line-height: 1.1; }
+.hop .dn { color: var(--accent); }
+.hop .up { color: var(--blue); }
+.hop.dim .dn, .hop.dim .up { color: var(--off); }
+.pipe-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.pipe-legend b.dn { color: var(--accent); }
+.pipe-legend b.up { color: var(--blue); }
+.mini { margin: 0 0 4px; }
+.mini .node { font-size: 11.5px; padding: 6px 4px; }
+.mini .node small { display: none; }
+.mini .hop { flex-basis: 20px; font-size: 12px; }
+.scopecap { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+
+/* ---------------------------------------------------------------- cards */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.cards { display: grid; gap: 12px; }
+.c4 { grid-template-columns: repeat(4, 1fr); }
+.c3 { grid-template-columns: repeat(3, 1fr); }
+.c2 { grid-template-columns: repeat(2, 1fr); }
+.card { padding: 14px 16px; }
+.card h4 { margin: 0 0 4px; font-size: 15px; }
+.card p { font-size: 14px; color: var(--ink-2); margin: 0; }
+.rule { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 14px 16px; align-items: start; }
+.rule .ico {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent); color: var(--on-accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+}
+.rule b { display: block; font-size: 15px; }
+.rule span { font-size: 14px; color: var(--ink-2); }
+
+h2.sec { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 48px 0 12px; }
+
+.callout {
+  display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start;
+  padding: 12px 16px; border-radius: 10px; margin: 14px 0;
+  border: 1px solid var(--warning); background: var(--warning-bg);
+  font-size: 15px;
+}
+.callout .ico { font-size: 20px; color: var(--warning); text-align: center; line-height: 1.3; }
+.callout.red { border-color: var(--critical); background: var(--critical-bg); }
+.callout.red .ico { color: var(--critical); }
+.callout.blue { border-color: var(--blue); background: var(--blue-bg); }
+.callout.blue .ico { color: var(--blue); }
+
+/* ---------------------------------------------------------------- stage */
+.stage { margin-top: 56px; scroll-margin-top: 64px; }
+.stage-head { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; margin-bottom: 14px; }
+.stage-no {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 28px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.stage.done .stage-no { background: var(--good); color: var(--page); }
+.stage-head h2 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.proves { color: var(--ink-2); font-size: 15px; }
+.proves b { color: var(--ink); }
+.dir { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--edge); color: var(--ink-2); white-space: nowrap; }
+.dir.two { border-color: var(--blue); color: var(--blue); }
+.dir.one { border-color: var(--accent); color: var(--accent); }
+
+ol.do { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+ol.do > li { counter-increment: s; position: relative; padding: 0 0 14px 40px; }
+ol.do > li::before {
+  content: counter(s);
+  position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--raised); border: 1.5px solid var(--accent); color: var(--accent);
+  font-size: 13px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+ol.do > li > b:first-child { display: block; }
+ol.do > li .sub { color: var(--ink-2); font-size: 14px; }
+
+.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+.box { padding: 14px 16px; }
+.box > h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); }
+.box.pass { border-color: var(--good); }
+.box.pass > h4 { color: var(--good); }
+
+.checks label {
+  display: grid; grid-template-columns: 22px 1fr; gap: 8px;
+  padding: 5px 0; font-size: 14.5px; cursor: pointer;
+}
+.checks input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--good); }
+.checks input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+/* terminal and snippets */
+.term {
+  background: var(--term-bg); color: var(--term-ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+  padding: 12px 14px; overflow-x: auto; white-space: pre; margin: 8px 0;
+}
+.term .ok { color: #5fd16f; }
+.term .bad { color: #ff7b78; }
+.term .dim { color: #7f8793; }
+.term .hl { color: #ffb15c; }
+.snip { position: relative; margin: 8px 0; }
+.snip pre {
+  margin: 0; padding: 10px 76px 10px 14px;
+  background: var(--term-bg); color: var(--term-ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.snip button {
+  position: absolute; top: 7px; right: 7px;
+  font: inherit; font-size: 12px; color: #c4c9d1;
+  background: #20252c; border: 1px solid #3a4049; border-radius: 6px;
+  padding: 2px 9px; cursor: pointer;
+}
+.snip button:hover { border-color: var(--accent); color: #fff; }
+
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; padding: 0 14px; }
+summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: 15px; }
+details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+details.fail summary { color: var(--critical); }
+details > *:last-child { margin-bottom: 12px; }
+
+.fixlist { display: grid; gap: 6px; }
+.fixrow { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.5fr); gap: 10px; align-items: baseline; font-size: 14px; }
+.fixrow .see { font-weight: 600; }
+.fixrow .arr { color: var(--accent); font-weight: 800; text-align: center; }
+.fixrow .try { color: var(--ink-2); }
+
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.good { color: var(--good); background: var(--good-bg); }
+.pill.warning { color: var(--warning); background: var(--warning-bg); }
+.pill.critical { color: var(--critical); background: var(--critical-bg); }
+.pill.dim { color: var(--muted); background: var(--raised); }
+.pill.blue { color: var(--blue); background: var(--blue-bg); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--raised); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+tr:last-child td { border-bottom: none; }
+.tw { overflow-x: auto; margin: 10px 0; }
+td input {
+  width: 100%; font: inherit; font-family: var(--mono); font-size: 13px;
+  background: var(--raised); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px;
+}
+
+/* sensor cards */
+.sensor { padding: 12px 14px; display: grid; gap: 4px; }
+.sensor .what { font-size: 13px; color: var(--ink-2); }
+.sensor .val { font-family: var(--mono); font-size: 15px; font-weight: 650; }
+.sensor .test { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; }
+.sensor .test b { color: var(--accent); }
+
+/* packet strip */
+.fields { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+.fields span {
+  font-family: var(--mono); font-size: 11.5px;
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--raised); border: 1px solid var(--line); color: var(--ink-2);
+}
+.fields span.crit { border-color: var(--accent); color: var(--ink); font-weight: 650; }
+.fields-legend { font-size: 13px; color: var(--ink-2); }
+.fields-legend b { color: var(--accent); }
+
+/* timeline bars */
+.bars { display: grid; gap: 8px; margin: 12px 0; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
+.bar-track { height: 18px; border-radius: 5px; background: var(--raised); border: 1px solid var(--line); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); }
+.bar-fill.warn { background: var(--critical); }
+.bar-row .ms { font-family: var(--mono); text-align: right; color: var(--ink-2); }
+.tl { display: grid; gap: 6px; margin: 10px 0; }
+.tl-row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.tl-track { display: flex; height: 30px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.tl-seg { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--page); white-space: nowrap; overflow: hidden; }
+.tl-seg.tx { background: var(--accent); color: var(--on-accent); }
+.tl-seg.rx { background: var(--raised); color: var(--ink-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.tl-seg.cmd { background: var(--blue); color: #fff; }
+.tl-seg.live { background: var(--good); }
+.tl-seg.stale { background: var(--warning); }
+.tl-seg.lost { background: var(--critical); }
+.tl-scale { display: flex; font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 3px; }
+.tl-scale span { padding-left: 4px; border-left: 1px solid var(--edge); }
+
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+.setting { padding: 10px 12px; }
+.setting .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.setting .v { font-family: var(--mono); font-size: 16px; font-weight: 650; margin-top: 2px; }
+.setting.key { border-color: var(--critical); background: var(--critical-bg); }
+.setting.key .k { color: var(--critical); }
+
+footer { margin-top: 64px; font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (max-width: 900px) {
+  .cols { grid-template-columns: 1fr; }
+  .c4 { grid-template-columns: repeat(2, 1fr); }
+  .c3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .wrap, .top-inner { padding-left: 16px; padding-right: 16px; }
+  .top-title, .count { display: none; }
+  .top-inner { gap: 8px; }
+  .hero h1 { font-size: 28px; }
+  .c4, .c3, .c2 { grid-template-columns: 1fr; }
+  .stage-head { grid-template-columns: 44px 1fr; }
+  .stage-no { width: 44px; height: 44px; font-size: 22px; }
+  .stage-head .dir { grid-column: 2; justify-self: start; }
+  .pipe.big { flex-direction: column; }
+  .pipe.big .hop { flex-basis: 30px; flex-direction: row; gap: 6px; }
+  .pipe.big .hop .dn::before { content: "↓"; }
+  .pipe.big .hop .up::before { content: "↑"; }
+  .pipe.big .hop .dn, .pipe.big .hop .up { font-size: 0; }
+  .pipe.big .hop .dn::before, .pipe.big .hop .up::before { font-size: 16px; }
+  .mini { flex-wrap: wrap; gap: 4px; }
+  .mini .hop { display: none; }
+  .mini .node { flex: 1 1 70px; }
+  .fixrow { grid-template-columns: 1fr; gap: 2px; }
+  .fixrow .arr { display: none; }
+  .bar-row { grid-template-columns: 1fr 60px; }
+  .bar-row .bar-label { grid-column: 1 / -1; }
+  .tl-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  .top { position: static; }
+  .pills, .btn-s, .snip button { display: none; }
+  .stage { break-inside: avoid-page; }
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="top-title">ESP32 <span>test procedure</span></div>
+    <nav class="pills" id="pills" aria-label="Stages"></nav>
+    <span class="count" id="count">0 / 0 checks</span>
+    <button class="btn-s" id="themeBtn" type="button">Day / night</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="hero">
+  <h1>From bare ESP32 to a working two-way link</h1>
+  <p>Seven stages. Each one proves a single thing. If a stage fails, fix it there, don't skip ahead.</p>
+</header>
+
+<!-- big picture -->
+<div class="pipe big" id="bigPipe" aria-label="Final system: sensors, flight ESP32, radio, ground ESP32, laptop"></div>
+<div class="pipe-legend">
+  <span><b class="dn">→</b> telemetry (down to the laptop)</span>
+  <span><b class="up">←</b> commands (up to the rocket)</span>
+</div>
+
+<h2 class="sec">Ground rules</h2>
+<div class="cards c4">
+  <div class="panel rule"><span class="ico">1</span><div><b>One change at a time</b><span>Add one part or setting, then test.</span></div></div>
+  <div class="panel rule"><span class="ico">2</span><div><b>Antenna first</b><span>Never transmit with the SX1262 antenna off.</span></div></div>
+  <div class="panel rule"><span class="ico">3</span><div><b>One program per port</b><span>Close the serial monitor before the dashboard.</span></div></div>
+  <div class="panel rule"><span class="ico">4</span><div><b>Reset ESP32 → restart dashboard</b><span>Otherwise new packets may be dropped as duplicates.</span></div></div>
+</div>
+
+<h2 class="sec">Before you start</h2>
+<div class="cards c4">
+  <div class="panel card"><h4>Flight side</h4><p>ESP32, avionics bay (sensors, GNSS, SD, battery), Waveshare SX1262 + 868 MHz antenna.</p></div>
+  <div class="panel card"><h4>Ground side</h4><p>A second ESP32 + SX1262 + antenna. It is the bridge: radio in, USB serial to the laptop.</p></div>
+  <div class="panel card"><h4>Tools</h4><p>Multimeter. Two <b>data</b> USB cables (charge-only cables show no port).</p></div>
+  <div class="panel card"><h4>Software</h4><p>Python 3.9+, Arduino IDE or PlatformIO, RadioLib.</p></div>
+</div>
+
+<div class="callout blue">
+  <span class="ico">i</span>
+  <div><b>Assumption:</b> the Waveshare SX1262 is the SPI module, driven directly with RadioLib. If yours is the UART HAT, stages 1–5 are identical; stages 6–7 change, because its radio settings are written over UART.</div>
+</div>
+
+<h3>Laptop, one-time setup</h3>
+<ol class="do">
+  <li><b>Install the serial library and check it</b>
+    <div class="snip"><pre>pip install pyserial
+python3 -c "import serial; print('pyserial ok')"</pre><button type="button">Copy</button></div>
+  </li>
+  <li><b>Dry run with the simulator</b> (proves the laptop side works)
+    <div class="snip"><pre>python3 run_dashboard.py</pre><button type="button">Copy</button></div>
+    <span class="sub">A simulated rocket should appear. Stop with Ctrl+C.</span>
+  </li>
+  <li><b>Find your ESP32's port</b>
+    <div class="snip"><pre>ls /dev/cu.usb*</pre><button type="button">Copy</button></div>
+    <span class="sub">Run it before and after plugging in. The new name is your port. Windows: <code>COM3</code> in Device Manager. Linux: <code>/dev/ttyUSB0</code> or <code>/dev/ttyACM0</code>.</span>
+  </li>
+</ol>
+<div class="callout red">
+  <span class="ico">!</span>
+  <div><b>The dashboard is silent about serial problems.</b> A wrong port, a busy port or missing pyserial shows no error, only <b>Awaiting telemetry</b>. Always prove the port with the serial monitor first (stage 3).</div>
+</div>
+
+<!-- ============================================================ STAGE 1 -->
+<section class="stage" id="s1" data-stage="1">
+  <div class="stage-head">
+    <div class="stage-no">1</div>
+    <div><h2>Power and wiring</h2><div class="proves"><b>Proves:</b> every board powers up and is detected, one at a time.</div></div>
+  </div>
+  <div class="mini pipe" data-lit="0,1,2"></div>
+  <p class="scopecap">Flight side only. Nothing is transmitted yet.</p>
+
+  <div class="cols">
+    <div>
+      <ol class="do">
+        <li><b>Check the power, ESP32 not connected</b>
+          <span class="sub">Multimeter on the regulator output: <b>3.3 V ±0.1</b>. Check 3V3↔GND is <b>not</b> a short. Check battery polarity.</span></li>
+        <li><b>ESP32 alone</b>
+          <span class="sub">Flash a sketch that prints <code>hello</code> and <code>millis()</code> at 115200 baud. See it in the serial monitor.</span></li>
+        <li><b>Add I²C parts (barometer, IMU)</b>
+          <span class="sub">Run an I²C scanner. Every sensor must show up at its expected address.</span></li>
+        <li><b>Add GNSS</b>
+          <span class="sub">Raw NMEA sentences (<code>$GPGGA…</code>) should scroll. A fix needs sky view.</span></li>
+        <li><b>Add the SD card</b>
+          <span class="sub">Mount it and write a small file. Read it back.</span></li>
+        <li><b>Add the SX1262, antenna on</b>
+          <span class="sub">Wire SPI + control pins (table below). <code>radio.begin()</code> must return <b>0</b>.</span></li>
+      </ol>
+    </div>
+    <div class="panel box pass">
+      <h4>Pass when</h4>
+      <div class="checks">
+        <label><input type="checkbox" data-id="s1-rail"><span>Rail reads 3.3 V, no short</span></label>
+        <label><input type="checkbox" data-id="s1-hello"><span>ESP32 prints over USB</span></label>
+        <label><input type="checkbox" data-id="s1-i2c"><span>All I²C sensors found</span></label>
+        <label><input type="checkbox" data-id="s1-gnss"><span>GNSS sentences scrolling</span></label>
+        <label><input type="checkbox" data-id="s1-sd"><span>SD write and read-back works</span></label>
+        <label><input type="checkbox" data-id="s1-radio"><span>SX1262 <code>begin()</code> returns 0</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h3>Write down your SX1262 wiring</h3>
+  <p style="font-size:14px;color:var(--ink-2)">Pin names differ between Waveshare boards. Fill this in from your module's pinout. It is saved in this browser.</p>
+  <div class="tw">
+    <table>
+      <tr><th>Signal</th><th>Module pin</th><th>ESP32 GPIO</th><th>Signal</th><th>Module pin</th><th>ESP32 GPIO</th></tr>
+      <tr><td>NSS / CS</td><td><input data-id="pin-nss-m"></td><td><input data-id="pin-nss-e"></td><td>RESET</td><td><input data-id="pin-rst-m"></td><td><input data-id="pin-rst-e"></td></tr>
+      <tr><td>SCK</td><td><input data-id="pin-sck-m"></td><td><input data-id="pin-sck-e"></td><td>BUSY</td><td><input data-id="pin-busy-m"></td><td><input data-id="pin-busy-e"></td></tr>
+      <tr><td>MOSI</td><td><input data-id="pin-mosi-m"></td><td><input data-id="pin-mosi-e"></td><td>DIO1</td><td><input data-id="pin-dio1-m"></td><td><input data-id="pin-dio1-e"></td></tr>
+      <tr><td>MISO</td><td><input data-id="pin-miso-m"></td><td><input data-id="pin-miso-e"></td><td>RXEN / TXEN</td><td><input data-id="pin-rf-m"></td><td><input data-id="pin-rf-e"></td></tr>
+    </table>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">No port appears</span><span class="arr">→</span><span class="try">Charge-only cable, or no CP210x/CH340 driver.</span></div>
+      <div class="fixrow"><span class="see">ESP32 keeps rebooting</span><span class="arr">→</span><span class="try">Brownout: weak supply or missing decoupling. Power sensors from a proper regulator.</span></div>
+      <div class="fixrow"><span class="see">Sensor missing in scan</span><span class="arr">→</span><span class="try">SDA/SCL swapped, no pull-ups, or wrong address.</span></div>
+      <div class="fixrow"><span class="see"><code>begin()</code> returns an error</span><span class="arr">→</span><span class="try">Check BUSY and RESET wiring, SPI pins, and the module's TCXO / RF-switch settings in RadioLib.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 2 -->
+<section class="stage" id="s2" data-stage="2">
+  <div class="stage-head">
+    <div class="stage-no">2</div>
+    <div><h2>Sensors read sane values</h2><div class="proves"><b>Proves:</b> the ESP32 is getting real data, in the right units.</div></div>
+  </div>
+  <div class="mini pipe" data-lit="0,1"></div>
+  <p class="scopecap">Print each value to the serial monitor and poke each sensor.</p>
+
+  <div class="cards c4">
+    <div class="panel sensor"><span class="what">Pressure</span><span class="val">95,000 – 101,000 Pa</span><span class="test"><b>Test:</b> cup a hand over it. Moves by tens of Pa. <em>Pascals, not hPa.</em></span></div>
+    <div class="panel sensor"><span class="what">Altitude</span><span class="val">≈ +1 m per −12 Pa</span><span class="test"><b>Test:</b> lift the bay 1–2 m. Altitude rises by about that.</span></div>
+    <div class="panel sensor"><span class="what">Temperature</span><span class="val">Room temperature</span><span class="test"><b>Test:</b> warm the sensor with a finger. Slowly rises.</span></div>
+    <div class="panel sensor"><span class="what">Battery voltage</span><span class="val">Within 0.1 V of meter</span><span class="test"><b>Test:</b> compare with the multimeter on the battery.</span></div>
+    <div class="panel sensor"><span class="what">Accel Z (at rest)</span><span class="val">+9.8 m/s², X and Y ≈ 0</span><span class="test"><b>Test:</b> flip the bay: Z goes to −9.8. The thrust plot assumes +9.8 up.</span></div>
+    <div class="panel sensor"><span class="what">Pitch / Roll / Yaw</span><span class="val">Degrees, 0.1 steps</span><span class="test"><b>Test:</b> tilt 90°: the value moves about 90°, same sign every time.</span></div>
+    <div class="panel sensor"><span class="what">Spin rate</span><span class="val">≈ 0 deg/s still</span><span class="test"><b>Test:</b> twist the bay about its long axis. Large value.</span></div>
+    <div class="panel sensor"><span class="what">GNSS</span><span class="val">4+ satellites, UTC</span><span class="test"><b>Test:</b> go outside. Lat/lon matches your phone's map. Time is UTC (IST − 5:30).</span></div>
+  </div>
+
+  <div class="panel box pass" style="margin-top:14px">
+    <h4>Pass when</h4>
+    <div class="checks">
+      <label><input type="checkbox" data-id="s2-press"><span>Pressure in pascals and reacts to a hand</span></label>
+      <label><input type="checkbox" data-id="s2-alt"><span>Altitude follows lifting the bay</span></label>
+      <label><input type="checkbox" data-id="s2-temp-volt"><span>Temperature and battery voltage believable</span></label>
+      <label><input type="checkbox" data-id="s2-accel"><span>Accel Z = +9.8 at rest, flips sign when inverted</span></label>
+      <label><input type="checkbox" data-id="s2-att"><span>Pitch / roll / yaw and spin react correctly</span></label>
+      <label><input type="checkbox" data-id="s2-gnss"><span>GNSS fix with 4+ satellites, position correct</span></label>
+    </div>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Pressure ≈ 1013</span><span class="arr">→</span><span class="try">It is in hPa. Multiply by 100 to get Pa.</span></div>
+      <div class="fixrow"><span class="see">Accel reads −9.8 at rest</span><span class="arr">→</span><span class="try">Axis flipped. Fix the sign in firmware, not on the dashboard.</span></div>
+      <div class="fixrow"><span class="see">Values frozen or all zero</span><span class="arr">→</span><span class="try">Sensor init failed silently. Check the return value of each <code>begin()</code>.</span></div>
+      <div class="fixrow"><span class="see">0 satellites indoors</span><span class="arr">→</span><span class="try">Normal. Test outside with a clear sky.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 3 -->
+<section class="stage" id="s3" data-stage="3">
+  <div class="stage-head">
+    <div class="stage-no">3</div>
+    <div><h2>Packets reach the laptop over USB</h2><div class="proves"><b>Proves:</b> the ESP32 prints valid Annexure-2 lines the laptop can read.</div></div>
+    <span class="dir one">→ one-way</span>
+  </div>
+  <div class="mini pipe" data-lit="1,6"></div>
+  <p class="scopecap">Wired shortcut: USB cable straight to the laptop. The radio is bypassed on purpose.</p>
+
+  <h3 style="margin-top:14px">What the firmware must print: one line per packet, 18 fields</h3>
+  <div class="fields" aria-label="The 18 packet fields">
+    <span class="crit">TEAM_ID</span><span class="crit">TIMESTAMP</span><span class="crit">PACKET_COUNT</span><span>ALTITUDE</span><span>PRESSURE</span><span>TEMPERATURE</span><span>VOLTAGE</span><span>GNSS_TIME</span><span>GNSS_LAT</span><span>GNSS_LON</span><span>GNSS_ALT</span><span>GNSS_SATS</span><span>ACCEL_X</span><span>ACCEL_Y</span><span>ACCEL_Z</span><span>GYRO_SPIN_RATE</span><span class="crit">FSW_STATE</span><span>OPTIONAL_DATA</span>
+  </div>
+  <p class="fields-legend"><b>Orange</b> fields must be valid or the whole packet is dropped. A bad value in any other field just shows as <code>--</code>.</p>
+  <div class="term"><span class="dim">// example line</span>
+055,12.3,123,0.42,95120,28.40,7.82,06:41:12,17.392100,78.319800,541.20,9,0.12,-0.05,9.79,0.4,2,PITCH:0.3;ROLL:-0.8;YAW:181.0</div>
+
+  <div class="cards c4" style="margin:12px 0">
+    <div class="panel card"><h4>Line ends</h4><p>Newline <code>\n</code> or <code>\r\n</code>.</p></div>
+    <div class="panel card"><h4>Speed</h4><p><code>115200</code> baud, matching the dashboard config.</p></div>
+    <div class="panel card"><h4>Nothing else</h4><p>Debug text on this port is read as a bad packet. Send it to a second UART.</p></div>
+    <div class="panel card"><h4>Counter</h4><p><code>PACKET_COUNT</code> goes up by 1 each packet.</p></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <ol class="do">
+        <li><b>Flash firmware that prints the lines</b>
+          <span class="sub">No sensors yet? Use the fake sender below to test just the laptop side.</span></li>
+        <li><b>Open the serial monitor on the laptop</b>
+          <div class="snip"><pre>python3 -m serial.tools.miniterm /dev/cu.usbserial-0001 115200</pre><button type="button">Copy</button></div>
+          <span class="sub">Use your port name. Quit with <code>Ctrl + ]</code>.</span></li>
+        <li><b>Check one line with the dashboard's own parser</b>
+          <div class="snip"><pre>python3 -c "from groundstation.packet import decode; r=decode(input('paste line: '),'055'); print(r.severity.name, r.reasons())"</pre><button type="button">Copy</button></div>
+          <span class="sub">Run from the project folder. Paste a line from the monitor.</span></li>
+        <li><b>Close the serial monitor</b>
+          <span class="sub">Only one program can use the port.</span></li>
+      </ol>
+      <div class="term"><span class="dim">// good: parser answer</span>
+<span class="ok">OK []</span>
+
+<span class="dim">// bad: a debug line leaked into the data port</span>
+<span class="bad">REJECT ['[REJECT] -: row has 1 fields, Annexure-2 requires 18']</span></div>
+    </div>
+    <div class="panel box pass">
+      <h4>Pass when</h4>
+      <div class="checks">
+        <label><input type="checkbox" data-id="s3-lines"><span>Lines scroll steadily in the monitor</span></label>
+        <label><input type="checkbox" data-id="s3-count"><span>PACKET_COUNT rises by 1 each line</span></label>
+        <label><input type="checkbox" data-id="s3-ok"><span>Parser says <code>OK []</code></span></label>
+        <label><input type="checkbox" data-id="s3-clean"><span>No debug text mixed in</span></label>
+        <label><input type="checkbox" data-id="s3-closed"><span>Monitor closed again</span></label>
+      </div>
+    </div>
+  </div>
+
+  <details><summary>Optional: fake packet sender (no sensors needed)</summary>
+    <div class="snip"><pre>uint32_t count = 0;
+
+void setup() { Serial.begin(115200); }
+
+void loop() {
+  count++;
+  float t = count / 10.0;
+  float alt = 100.0 * sin(t / 10.0);
+  char line[200];
+  snprintf(line, sizeof(line),
+    "055,%.1f,%lu,%.2f,95120,28.40,7.82,06:41:12,17.392100,78.319800,"
+    "541.20,9,0.12,-0.05,9.79,0.4,2,PITCH:0.3;ROLL:-0.8;YAW:181.0",
+    t, (unsigned long)count, alt);
+  Serial.println(line);
+  delay(100);   // 10 Hz
+}</pre><button type="button">Copy</button></div>
+  </details>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Garbled characters</span><span class="arr">→</span><span class="try">Baud mismatch. Match <code>Serial.begin()</code> and the monitor.</span></div>
+      <div class="fixrow"><span class="see">Blank monitor</span><span class="arr">→</span><span class="try">Wrong port, charge-only cable, or the sketch isn't printing. Opening the port may reboot the ESP32: wait 3 s.</span></div>
+      <div class="fixrow"><span class="see">Parser: "N fields"</span><span class="arr">→</span><span class="try">Count the commas. You need exactly 18 fields (17 commas).</span></div>
+      <div class="fixrow"><span class="see">Empty values</span><span class="arr">→</span><span class="try">A sensor read failed. Go back to stage 2.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 4 -->
+<section class="stage" id="s4" data-stage="4">
+  <div class="stage-head">
+    <div class="stage-no">4</div>
+    <div><h2>Show it on the dashboard</h2><div class="proves"><b>Proves:</b> the dashboard reads, decodes and displays the ESP32's data.</div></div>
+    <span class="dir one">→ one-way</span>
+  </div>
+  <div class="mini pipe" data-lit="1,6"></div>
+  <p class="scopecap">Still the USB shortcut. Same cable, now read by the dashboard.</p>
+
+  <div class="cols">
+    <div>
+      <ol class="do">
+        <li><b>Create a config file</b>
+          <div class="snip"><pre>python3 run_dashboard.py --write-example bench.json</pre><button type="button">Copy</button></div>
+          <span class="sub">Edit <code>bench.json</code>: keep only what changes (a partial file is fine).</span>
+<div class="snip"><pre>{
+  "log_directory": "logs/bench",
+  "sources": [
+    {"kind": "serial", "link": "LINK1", "path_id": "USB",
+     "port": "/dev/cu.usbserial-0001", "baud": 115200,
+     "description": "ESP32 over USB"}
+  ]
+}</pre><button type="button">Copy</button></div></li>
+        <li><b>Start the dashboard</b>
+          <div class="snip"><pre>python3 run_dashboard.py --config bench.json</pre><button type="button">Copy</button></div>
+          <span class="sub">The uplink starts locked. That is correct.</span></li>
+        <li><b>Compare with the serial monitor</b>
+          <span class="sub">Altitude, battery, satellites should match what you saw in stage 3.</span></li>
+        <li><b>Poke the sensors again</b>
+          <span class="sub">Tilt it: attitude moves (Attitude &amp; position tab). Cup the barometer: pressure and altitude react on the plots.</span></li>
+        <li><b>Pull the USB cable, then plug it back in</b>
+          <span class="sub">Watch the banner follow the timeline below.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="panel box">
+        <h4>You should see</h4>
+        <div style="display:grid;gap:8px;font-size:14px">
+          <div><span class="pill good">● Telemetry live</span> &nbsp;last packet ≈ 0.1 s ago</div>
+          <div><span class="pill good">● Nominal</span> &nbsp;Link 1, path <code>USB</code>, <b>10.0 Hz</b></div>
+          <div>Vitals row filled, flight state <b>Launch pad</b></div>
+          <div>Data quality tab: <b>Rejected 0</b>, <b>Missing 0</b></div>
+        </div>
+      </div>
+      <div class="panel box pass" style="margin-top:12px">
+        <h4>Pass when</h4>
+        <div class="checks">
+          <label><input type="checkbox" data-id="s4-live"><span>Banner is live, USB path at ~10 Hz</span></label>
+          <label><input type="checkbox" data-id="s4-match"><span>Values match the serial monitor</span></label>
+          <label><input type="checkbox" data-id="s4-react"><span>Plots and attitude react to movement</span></label>
+          <label><input type="checkbox" data-id="s4-rej"><span>Rejected stays at 0</span></label>
+          <label><input type="checkbox" data-id="s4-unplug"><span>Unplug → stale → lost; replug → live again</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Unplug test timeline</h3>
+  <div class="tl">
+    <div class="tl-row"><span>Banner</span>
+      <div>
+        <div class="tl-track">
+          <div class="tl-seg live" style="width:25%">● live</div>
+          <div class="tl-seg stale" style="width:20%">▲ stale (1 s)</div>
+          <div class="tl-seg lost" style="width:30%">✕ lost (3 s)</div>
+          <div class="tl-seg live" style="width:25%">● live</div>
+        </div>
+        <div class="tl-scale"><span style="width:25%">cable pulled</span><span style="width:20%">1 s later</span><span style="width:30%">3 s later</span><span style="width:25%">cable back in: ≈ 2 s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Stuck on "Awaiting telemetry", terminal silent</span><span class="arr">→</span><span class="try">Wrong port, port still open in the monitor, pyserial missing, or the ESP32 isn't sending. There is no error message: check each in turn.</span></div>
+      <div class="fixrow"><span class="see">Rejected count climbing</span><span class="arr">→</span><span class="try">Open <b>Data quality</b>. Each rejected line is shown with the reason, often leaked debug text.</span></div>
+      <div class="fixrow"><span class="see">Starts, then ESP32 reboots</span><span class="arr">→</span><span class="try">Opening the port resets many ESP32 boards. Normal. Wait a few seconds.</span></div>
+      <div class="fixrow"><span class="see">Values frozen after an ESP32 reset</span><span class="arr">→</span><span class="try">Counter restarted low, so packets look like duplicates. Restart the dashboard.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 5 -->
+<section class="stage" id="s5" data-stage="5">
+  <div class="stage-head">
+    <div class="stage-no">5</div>
+    <div><h2>Two-way over USB</h2><div class="proves"><b>Proves:</b> commands reach the ESP32 and it can answer, before any radio is involved.</div></div>
+    <span class="dir two">⇄ two-way</span>
+  </div>
+  <div class="mini pipe" data-lit="1,6"></div>
+  <p class="scopecap">If this fails over the radio later, you will know the firmware is not the cause.</p>
+
+  <h3 style="margin-top:14px">What the firmware must do</h3>
+  <div class="cards c3">
+    <div class="panel card"><h4>1 · Listen on the same USB port</h4><p>Read until <code>\n</code>, drop the <code>\r</code>, compare with the exact strings in the table. Don't echo commands back.</p></div>
+    <div class="panel card"><h4>2 · Do the job</h4><p>Show it: blink an LED per command, since the USB port is busy with data.</p></div>
+    <div class="panel card"><h4>3 · Answer with ACK</h4><p>Put <code>ACK:ZERO_ACCEL</code> (the command key) in OPTIONAL_DATA of the <b>next ~3 packets</b>, then drop it. A leftover ACK would confirm a later command that never ran.</p></div>
+  </div>
+
+  <div class="cols" style="margin-top:14px">
+    <div>
+      <ol class="do">
+        <li><b>Run the stage 4 setup</b>
+          <span class="sub">Confirm the banner is live.</span></li>
+        <li><b>Check the lock</b>
+          <span class="sub">Uplink shows <b>✕ Uplink inhibited</b> and the command buttons are greyed out.</span></li>
+        <li><b>Press Arm uplink</b>
+          <span class="sub">Buttons unlock. Go through the table below in order, checking the <b>Log</b> tab each time.</span></li>
+        <li><b>Press Inhibit uplink</b>
+          <span class="sub">When you have finished.</span></li>
+      </ol>
+    </div>
+    <div class="panel box pass">
+      <h4>Pass when</h4>
+      <div class="checks">
+        <label><input type="checkbox" data-id="s5-lock"><span>Buttons greyed until the uplink is armed</span></label>
+        <label><input type="checkbox" data-id="s5-start"><span>Start telemetry: acked, <code>Flight_055.csv</code> appears</span></label>
+        <label><input type="checkbox" data-id="s5-baro"><span>Zero barometer: acked, altitude ≈ 0</span></label>
+        <label><input type="checkbox" data-id="s5-accel"><span>Zero accelerometer: acked (explicit ACK)</span></label>
+        <label><input type="checkbox" data-id="s5-off-on"><span>Telemetry Off → data stops; On → resumes</span></label>
+        <label><input type="checkbox" data-id="s5-link2"><span>CAN-7USAT commands fail with "no transmitting path"</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h3>Test table</h3>
+  <div class="tw">
+    <table>
+      <tr><th>Button (Telemetry tab)</th><th>ESP32 sends over USB</th><th>Firmware must</th><th>Log tab should show</th></tr>
+      <tr><td><b>Start telemetry</b></td><td><code>CMD,START_TELEM</code></td><td>Start streaming packets</td><td><span class="pill good">● Acked</span> inferred<br><span class="sub" style="font-size:13px;color:var(--ink-2)">and <code>Flight_055.csv</code> is created in the log folder</span></td></tr>
+      <tr><td><b>Zero barometer</b></td><td><code>CMD,ZERO_BARO</code></td><td>Make current altitude 0</td><td><span class="pill good">● Acked</span> inferred (altitude within 3 m of 0 inside 3 s)</td></tr>
+      <tr><td><b>Zero accelerometer</b></td><td><code>CMD,ZERO_ACCEL</code></td><td>Recalibrate, send <code>ACK:ZERO_ACCEL</code></td><td><span class="pill good">● Acked</span> explicit.<br>Without the ACK: <span class="pill warning">◆ Timeout</span> "no acknowledgement defined"</td></tr>
+      <tr><td><b>Rocket telemetry Off</b></td><td><code>CMD,ROCKET_TELEM,OFF</code></td><td>Stop sending</td><td><span class="pill dim">○ Unconfirmable</span>. Banner goes stale, then lost: <b>expected</b></td></tr>
+      <tr><td><b>Rocket telemetry On</b></td><td><code>CMD,ROCKET_TELEM,ON</code></td><td>Resume sending</td><td><span class="pill good">● Acked</span> inferred. Banner back to live</td></tr>
+      <tr><td><b>CAN-7USAT On / Off</b></td><td>nothing: it's Link 2</td><td>nothing</td><td><span class="pill critical">✕ Failed</span> "no transmitting path available for LINK2". Expected until Link 2 has a radio</td></tr>
+    </table>
+  </div>
+  <div class="callout">
+    <span class="ico">▲</span>
+    <div>Radio-switch, channel and simulation-mode buttons have dashed borders: their message formats are still provisional. Skip them until avionics agrees on the text.</div>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Failed: "uplink is inhibited"</span><span class="arr">→</span><span class="try">Press Arm uplink first.</span></div>
+      <div class="fixrow"><span class="see">Timeout on every command</span><span class="arr">→</span><span class="try">ESP32 isn't reading the port, or isn't matching the string. Compare byte for byte: <code>CMD,ZERO_BARO\r\n</code>.</span></div>
+      <div class="fixrow"><span class="see">Failed: "no transmitting path"</span><span class="arr">→</span><span class="try">No source on that link, or the port closed. Check the port is still open.</span></div>
+      <div class="fixrow"><span class="see">No <code>Flight_055.csv</code></span><span class="arr">→</span><span class="try">It is created only after <b>Start telemetry</b> is sent from the dashboard.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 6 -->
+<section class="stage" id="s6" data-stage="6">
+  <div class="stage-head">
+    <div class="stage-no">6</div>
+    <div><h2>Telemetry over the LoRa radio</h2><div class="proves"><b>Proves:</b> packets cross the air from the flight ESP32 to the dashboard.</div></div>
+    <span class="dir one">→ one-way</span>
+  </div>
+  <div class="mini pipe" data-lit="0,1,2,3,4,5,6"></div>
+  <p class="scopecap">Now the real path. The USB cable on the flight ESP32 is only for power and flashing.</p>
+
+  <h3 style="margin-top:14px">Radio settings: identical on both ends</h3>
+  <div class="settings">
+    <div class="panel setting"><div class="k">Frequency</div><div class="v">866.50 MHz</div></div>
+    <div class="panel setting"><div class="k">Spreading factor</div><div class="v">SF9</div></div>
+    <div class="panel setting"><div class="k">Bandwidth</div><div class="v">125 kHz</div></div>
+    <div class="panel setting"><div class="k">Coding rate</div><div class="v">4/5</div></div>
+    <div class="panel setting"><div class="k">TX power (pad)</div><div class="v">+10 dBm</div></div>
+    <div class="panel setting key"><div class="k">Sync word</div><div class="v">0xB0</div></div>
+  </div>
+  <div class="callout red">
+    <span class="ico">!</span>
+    <div><b>Sync word is 0xB0, not 0xB7.</b> 0xB7 is what the rules' formula gives, but the assignment row says 0xB0. A radio on the wrong one looks healthy and hears nothing. Backup channel (only on mission control's call): 865.25 MHz.</div>
+  </div>
+  <div class="snip"><pre>radio.begin(866.5, 125.0, 9, 5, 0xB0, 10);   // MHz, BW kHz, SF, CR 4/5, sync word, dBm</pre><button type="button">Copy</button></div>
+  <p style="font-size:13px;color:var(--ink-2)">RadioLib example. It should store 0xB0 as register 0xB404 for you: confirm for your library version, and check the TCXO / RF-switch settings for your module.</p>
+
+  <div class="callout">
+    <span class="ico">▲</span>
+    <div><b>LoRa at SF9 carries about 1 packet per second, not 10.</b> Time on air for each message:</div>
+  </div>
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">Command (16 bytes)</span><div class="bar-track"><div class="bar-fill" style="width:16.5%"></div></div><span class="ms">0.17 s</span></div>
+    <div class="bar-row"><span class="bar-label">Typical packet (124 B)</span><div class="bar-track"><div class="bar-fill" style="width:65.6%"></div></div><span class="ms">0.66 s</span></div>
+    <div class="bar-row"><span class="bar-label">Packet + ACK + CRC (150 B)</span><div class="bar-track"><div class="bar-fill" style="width:77.9%"></div></div><span class="ms">0.78 s</span></div>
+    <div class="bar-row"><span class="bar-label">10 Hz would need</span><div class="bar-track"><div class="bar-fill warn" style="width:100%"></div></div><span class="ms">&lt; 0.1 s</span></div>
+  </div>
+  <p style="font-size:14px;color:var(--ink-2)">For these tests, send <b>one packet every 1.2 s</b> over LoRa and loosen the dashboard thresholds (below). With the default 1.0 s limit, the banner flickers to stale between packets. The 10 Hz stream belongs to the XBee path.</p>
+
+  <div class="cols" style="margin-top:14px">
+    <div>
+      <ol class="do">
+        <li><b>Bench ping first</b>
+          <span class="sub">Both radios 2 m apart, antennas on. Flight sends <code>hello 1</code>, <code>hello 2</code>… every second. Ground prints what it hears. Note the RSSI as your baseline.</span></li>
+        <li><b>Build the ground bridge</b>
+          <span class="sub">Second ESP32 + SX1262. When a frame arrives: write its bytes <b>exactly as received</b> plus <code>\n</code> to USB at 115200. Add nothing, no RSSI or debug text on this port. Drop frames the radio flags as corrupt.</span></li>
+        <li><b>Flight ESP32 transmits the real packet every 1.2 s</b>
+          <span class="sub">Same text as stage 3, no newline needed. Plug the ground ESP32 into the laptop.</span></li>
+        <li><b>Point the dashboard at the ground ESP32</b>
+<div class="snip"><pre>{
+  "log_directory": "logs/lora-test",
+  "stale_after_s": 2.5,
+  "lost_after_s": 6.0,
+  "command_timeout_s": 6.0,
+  "sources": [
+    {"kind": "serial", "link": "LINK1", "path_id": "LORA",
+     "port": "/dev/cu.usbserial-0002", "baud": 115200,
+     "description": "Ground ESP32 + SX1262"}
+  ]
+}</pre><button type="button">Copy</button></div></li>
+        <li><b>Run the dashboard, then widen the distance</b>
+          <span class="sub">2 m → 20 m → 100 m. Write down <b>Missing</b> at each step.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="panel box">
+        <h4>You should see</h4>
+        <div style="display:grid;gap:8px;font-size:14px">
+          <div><span class="pill good">● Telemetry live</span> &nbsp;age under 2.5 s</div>
+          <div><span class="pill good">● Nominal</span> &nbsp;Link 1, path <code>LORA</code>, ≈ <b>0.8 Hz</b></div>
+          <div>Data quality: <b>Rejected 0</b>, <b>Missing 0</b> at 2 m</div>
+        </div>
+      </div>
+      <div class="panel box pass" style="margin-top:12px">
+        <h4>Pass when</h4>
+        <div class="checks">
+          <label><input type="checkbox" data-id="s6-sync"><span>Both radios use 866.5 MHz / SF9 / 125 kHz / 4/5 / 0xB0</span></label>
+          <label><input type="checkbox" data-id="s6-ping"><span>Bench ping received, RSSI noted</span></label>
+          <label><input type="checkbox" data-id="s6-live"><span>Dashboard live over LoRa, Rejected 0</span></label>
+          <label><input type="checkbox" data-id="s6-csv"><span>CSV rows identical to what the flight ESP32 sent</span></label>
+          <label><input type="checkbox" data-id="s6-range"><span>Range steps tried, Missing recorded</span></label>
+          <label><input type="checkbox" data-id="s6-rail"><span>No ESP32 reset when transmitting</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Both radios start, nothing received</span><span class="arr">→</span><span class="try">Sync word, frequency, SF, BW or CR differ. Antennas fitted? Ground radio actually in receive mode?</span></div>
+      <div class="fixrow"><span class="see">Rejected: "row has N fields"</span><span class="arr">→</span><span class="try">Truncated frame, or the bridge prints extra text. Print exactly the received bytes.</span></div>
+      <div class="fixrow"><span class="see">Banner flickers stale</span><span class="arr">→</span><span class="try">Thresholds still default. Set <code>stale_after_s</code> 2.5 and <code>lost_after_s</code> 6.</span></div>
+      <div class="fixrow"><span class="see">ESP32 resets when it transmits</span><span class="arr">→</span><span class="try">Supply sags during the transmit burst. Add bulk capacitance or a stronger regulator.</span></div>
+      <div class="fixrow"><span class="see">Gets worse with distance fast</span><span class="arr">→</span><span class="try">Antenna orientation, cable, or radios too close to metal. Keep antennas vertical and clear.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ STAGE 7 -->
+<section class="stage" id="s7" data-stage="7">
+  <div class="stage-head">
+    <div class="stage-no">7</div>
+    <div><h2>Two-way over the radio</h2><div class="proves"><b>Proves:</b> a button on the dashboard changes something on the rocket, and the answer comes back.</div></div>
+    <span class="dir two">⇄ two-way</span>
+  </div>
+  <div class="mini pipe" data-lit="0,1,2,3,4,5,6"></div>
+
+  <h3 style="margin-top:14px">The radio can't talk and listen at once</h3>
+  <p style="font-size:14px;color:var(--ink-2)">The flight ESP32 must listen between packets. The ground ESP32 sends a command <b>right after it finishes receiving a packet</b>, because that is when the flight side is listening.</p>
+  <div class="tl">
+    <div class="tl-row"><span>Flight</span>
+      <div>
+        <div class="tl-track">
+          <div class="tl-seg tx" style="width:65%">TX packet 0.78 s</div>
+          <div class="tl-seg rx" style="width:35%">listening 0.42 s</div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-row"><span>Ground</span>
+      <div>
+        <div class="tl-track">
+          <div class="tl-seg rx" style="width:65%">receiving packet</div>
+          <div class="tl-seg cmd" style="width:18%">CMD 0.21 s</div>
+          <div class="tl-seg rx" style="width:17%">RX</div>
+        </div>
+        <div class="tl-scale"><span>0</span><span></span><span>1.2 s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <ol class="do">
+        <li><b>Ground bridge: relay commands</b>
+          <span class="sub">Lines from USB that start with <code>CMD,</code> are held, then transmitted right after the next received packet. Then back to receive. Send the bytes unchanged.</span></li>
+        <li><b>Flight ESP32: listen after every packet</b>
+          <span class="sub">At least 0.3 s. The longest agreed command takes 0.21 s on air. Execute it, then add the <code>ACK:…</code> from stage 5.</span></li>
+        <li><b>Run the stage 5 table again, over the radio</b>
+          <span class="sub">Same buttons, same expected results. Allow about 1–3 s for an answer.</span></li>
+        <li><b>Break it on purpose</b>
+          <span class="sub">Cover the flight antenna, or switch the flight ESP32 off. Commands should end in <span class="pill warning">◆ Timeout</span>, and the banner in lost. Never a false ● Acked.</span></li>
+        <li><b>Dress rehearsal</b>
+          <span class="sub">Cold start both sides. Arm, Start telemetry, zero both sensors, 10 minutes of telemetry. Then open the log files.</span></li>
+      </ol>
+    </div>
+    <div class="panel box pass">
+      <h4>Pass when</h4>
+      <div class="checks">
+        <label><input type="checkbox" data-id="s7-start"><span>Start telemetry works over the air</span></label>
+        <label><input type="checkbox" data-id="s7-zero"><span>Both zero commands acked</span></label>
+        <label><input type="checkbox" data-id="s7-offon"><span>Telemetry Off / On works</span></label>
+        <label><input type="checkbox" data-id="s7-fail"><span>Antenna cover gives Timeout, not Acked</span></label>
+        <label><input type="checkbox" data-id="s7-soak"><span>10-minute run: numbers written down</span></label>
+        <label><input type="checkbox" data-id="s7-files"><span>3 files in the log folder look right</span></label>
+        <label><input type="checkbox" data-id="s7-inhibit"><span>Uplink inhibited again at the end</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h3>After the 10-minute run, check the logs folder</h3>
+  <div class="cards c3">
+    <div class="panel card"><h4><code>Flight_055.csv</code></h4><p>Header row + packets exactly as received. No extra columns. Starts at the first packet after <b>Start telemetry</b>.</p></div>
+    <div class="panel card"><h4><code>Flight_055_ground.csv</code></h4><p>Which path delivered each packet, and how clean it was.</p></div>
+    <div class="panel card"><h4><code>Flight_055_events.log</code></h4><p>Every command, state change and rejected packet, with times.</p></div>
+  </div>
+
+  <details class="fail"><summary>If not</summary>
+    <div class="fixlist">
+      <div class="fixrow"><span class="see">Timeout, but the ESP32 did the job</span><span class="arr">→</span><span class="try">The ACK arrived after the timeout. Raise <code>command_timeout_s</code>, or add the ACK.</span></div>
+      <div class="fixrow"><span class="see">Commands never arrive</span><span class="arr">→</span><span class="try">Flight isn't listening at that moment, or the bridge sent mid-packet. Send only right after a received packet.</span></div>
+      <div class="fixrow"><span class="see">Telemetry stops after a command</span><span class="arr">→</span><span class="try">Flight didn't return to transmit mode after receiving.</span></div>
+      <div class="fixrow"><span class="see">Ground bridge hangs</span><span class="arr">→</span><span class="try">It stayed in transmit after sending. Always go back to receive.</span></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ HELP -->
+<h2 class="sec" style="margin-top:64px">Quick fixes, any stage</h2>
+<div class="cards c2">
+  <div class="panel card"><h4><span class="pill dim">Awaiting telemetry</span></h4><p>Port wrong or busy, pyserial missing, or the ESP32 isn't sending. No error is shown. Test the port in the serial monitor.</p></div>
+  <div class="panel card"><h4><span class="pill critical">Rejected climbing</span></h4><p>Open <b>Data quality</b>. Each bad line shows its reason. Debug text on the data port is the usual cause.</p></div>
+  <div class="panel card"><h4><span class="pill warning">Frozen after ESP32 reset</span></h4><p>The counter restarted below its old value, so packets look like duplicates. Restart the dashboard. Counts that drop more than 50 below the highest are treated as a restart on their own.</p></div>
+  <div class="panel card"><h4><span class="pill warning">Stale at 1 packet/s</span></h4><p>Raise <code>stale_after_s</code> to 2.5 and <code>lost_after_s</code> to 6.0 in the config.</p></div>
+  <div class="panel card"><h4><span class="pill critical">Command Failed</span></h4><p>Read the detail text in the Log tab: <i>uplink is inhibited</i> means arm it; <i>no transmitting path</i> means no open port on that link.</p></div>
+  <div class="panel card"><h4><span class="pill dim">No <code>Flight_055.csv</code></span></h4><p>Created only after the dashboard sends <b>Start telemetry</b>. Nothing is written before.</p></div>
+</div>
+
+<footer>ARKA Mission Control · Team 055 · development test procedure</footer>
+
+</div>
+
+<script>
+(function () {
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    } catch (e) { return null; }
+  }
+
+  // Theme.
+  var root = document.documentElement;
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var light = root.dataset.theme
+      ? root.dataset.theme === "light"
+      : window.matchMedia("(prefers-color-scheme: light)").matches;
+    root.dataset.theme = light ? "dark" : "light";
+    store("manual-theme", root.dataset.theme);
+  });
+
+  // Pipeline diagrams. Index: 0 sensors, 1 flight ESP32, 2 SX1262, 3 air, 4 SX1262, 5 ground ESP32, 6 laptop.
+  var NODES = [
+    ["Sensors", "baro · IMU · GNSS"],
+    ["Flight ESP32", "avionics bay"],
+    ["SX1262", "flight radio"],
+    ["LoRa", "866.5 MHz"],
+    ["SX1262", "ground radio"],
+    ["Ground ESP32", "USB bridge"],
+    ["Laptop", "dashboard"]
+  ];
+  function pipe(box, lit) {
+    var html = "";
+    NODES.forEach(function (n, i) {
+      var on = lit.indexOf(i) >= 0;
+      html += '<div class="node' + (i === 3 ? " air" : "") + (on ? " lit" : "") + '">' + n[0] + "<small>" + n[1] + "</small></div>";
+      if (i < NODES.length - 1) {
+        var both = on && lit.indexOf(i + 1) >= 0;
+        html += '<div class="hop' + (both ? "" : " dim") + '"><span class="dn">→</span><span class="up">←</span></div>';
+      }
+    });
+    box.innerHTML = html;
+  }
+  pipe(document.getElementById("bigPipe"), [0, 1, 2, 3, 4, 5, 6]);
+  document.querySelectorAll(".mini.pipe").forEach(function (box) {
+    pipe(box, box.dataset.lit.split(",").map(Number));
+  });
+
+  // Copy buttons.
+  document.querySelectorAll(".snip button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.parentNode.querySelector("pre").textContent;
+      function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }
+      try {
+        navigator.clipboard.writeText(text).then(done, function () { btn.textContent = "Select + copy"; });
+      } catch (e) { btn.textContent = "Select + copy"; }
+    });
+  });
+
+  // Saved ticks and wiring notes.
+  var saved = {};
+  try { saved = JSON.parse(store("testing-manual-v1") || "{}") || {}; } catch (e) { saved = {}; }
+  function persist() { store("testing-manual-v1", JSON.stringify(saved)); }
+
+  var stages = Array.prototype.slice.call(document.querySelectorAll(".stage"));
+  var pills = document.getElementById("pills");
+  stages.forEach(function (s) {
+    var a = document.createElement("a");
+    a.href = "#" + s.id;
+    a.textContent = s.dataset.stage;
+    a.title = s.querySelector("h2").textContent;
+    a.dataset.for = s.id;
+    pills.appendChild(a);
+  });
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"][data-id]'));
+  function refresh() {
+    var total = boxes.length, done = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById("count").textContent = done + " / " + total + " checks";
+    stages.forEach(function (s) {
+      var own = Array.prototype.slice.call(s.querySelectorAll('input[type="checkbox"][data-id]'));
+      var n = own.filter(function (b) { return b.checked; }).length;
+      var all = own.length > 0 && n === own.length;
+      s.classList.toggle("done", all);
+      var a = pills.querySelector('[data-for="' + s.id + '"]');
+      a.classList.toggle("done", all);
+      a.classList.toggle("partial", !all && n > 0);
+    });
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.dataset.id];
+    b.addEventListener("change", function () { saved[b.dataset.id] = b.checked; persist(); refresh(); });
+  });
+  document.querySelectorAll('input[data-id]:not([type="checkbox"])').forEach(function (inp) {
+    if (saved[inp.dataset.id]) inp.value = saved[inp.dataset.id];
+    inp.addEventListener("input", function () { saved[inp.dataset.id] = inp.value; persist(); });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+/*
+  Startup animation.
+
+  Purely cosmetic. It covers the dashboard only until the first telemetry frame
+  has been painted underneath it, then the logo flies into its place in the
+  header and the dashboard fades up. Click or any key skips it. Reduced-motion
+  users get a still logo and a plain fade.
+
+  Logo parts come from assets/arka-logo-parts.svg (see tools/split_logo.py).
+  Every transform below is in that SVG's user units.
+*/
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background-color: #07080b;
+  color: #eceef1;
+  font-family: var(--sans);
+  cursor: default;
+  overflow: hidden;
+}
+html:not(.intro) .intro { display: none; }
+
+/* A faint starfield that fades in behind everything. */
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 23% 72%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 31% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 88%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 57% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 68% 64%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 76% 26%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 84% 82%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 44%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 6%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 94%, #fff 50%, transparent 51%);
+  opacity: 0;
+  animation: intro-stars 2.4s ease-out 0.1s forwards;
+}
+@keyframes intro-stars { to { opacity: 0.45; } }
+
+/* Engine light: flares as the rocket lifts, then settles to a warm haze. */
+.intro-glow {
+  position: absolute;
+  width: min(70vh, 640px);
+  height: min(70vh, 640px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 153, 51, 0.22), rgba(255, 153, 51, 0.06) 55%, transparent);
+  opacity: 0;
+  transform: translate(-6%, 8%) scale(0.6);
+  animation: intro-ignite 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s forwards;
+  pointer-events: none;
+}
+@keyframes intro-ignite {
+  35% { opacity: 1; transform: translate(-6%, 8%) scale(0.9); }
+  100% { opacity: 0.55; transform: translate(0, 0) scale(1); }
+}
+
+.intro-logo {
+  position: relative;
+  height: min(44vh, 380px);
+  aspect-ratio: 700 / 770;
+  transform-origin: center center;
+  will-change: transform;
+}
+.intro-logo svg, .intro-logo img { width: 100%; height: 100%; display: block; overflow: visible; }
+.intro-logo > * { animation: intro-settle 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes intro-settle { from { transform: scale(0.94); } to { transform: none; } }
+
+/* ------------------------------------------------------------ the parts */
+
+.intro .part { transform-box: view-box; }
+
+/* 1. The ring draws itself clockwise from its lower-left tip. */
+.intro .ring-draw {
+  stroke-dasharray: 1753;
+  stroke-dashoffset: 1753;
+  animation: intro-ring 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+@keyframes intro-ring { to { stroke-dashoffset: 0; } }
+
+/* 2. Lift-off: the rocket rises along its own flight axis. */
+.intro .part-rocket { animation: intro-lift 1.15s cubic-bezier(0.16, 0.84, 0.24, 1) 0.45s both; }
+@keyframes intro-lift {
+  0% { transform: translate(-112px, 200px); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* 3. The red exhaust follows it up. */
+.intro .part-swoosh { animation: intro-trail 0.95s cubic-bezier(0.16, 0.84, 0.24, 1) 0.8s both; }
+@keyframes intro-trail {
+  0% { transform: translate(-44px, 80px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* 4. The right leg of the A sets down from the apex. */
+.intro .part-leg { animation: intro-leg 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 1.05s both; }
+@keyframes intro-leg {
+  0% { transform: translate(-24px, -38px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* 5. The star spins in and flashes once. */
+.intro .part-star {
+  transform-origin: 815px 465px;
+  animation: intro-star 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 1.35s both;
+}
+@keyframes intro-star {
+  0% { transform: scale(0) rotate(-140deg); opacity: 0; }
+  55% { opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95)); }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+
+/* 6. A, R, K, A rise one after another. */
+.intro .part-l1, .intro .part-l2, .intro .part-l3, .intro .part-l4 {
+  animation: intro-letter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.intro .part-l1 { animation-delay: 1.55s; }
+.intro .part-l2 { animation-delay: 1.63s; }
+.intro .part-l3 { animation-delay: 1.71s; }
+.intro .part-l4 { animation-delay: 1.79s; }
+@keyframes intro-letter {
+  0% { transform: translateY(44px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ------------------------------------------------------------- the words */
+
+.intro-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.intro-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  padding-left: 0.34em;
+  color: #a7aeb8;
+  animation: intro-fade-up 0.7s ease-out 2s both;
+}
+.intro-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #858c97;
+  animation: intro-fade-up 0.6s ease-out 2.2s both;
+}
+@keyframes intro-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* An indeterminate bar while connecting; fills solid once data arrives. */
+.intro-bar {
+  position: relative;
+  width: 64px;
+  height: 2px;
+  border-radius: 2px;
+  background: #262a31;
+  overflow: hidden;
+}
+.intro-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: #ff9933;
+  animation: intro-scan 1.1s ease-in-out infinite;
+}
+.intro-status.ok .intro-bar::after { width: 100%; animation: none; background: #2fbf4a; }
+@keyframes intro-scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.intro-skip {
+  position: absolute;
+  bottom: 28px;
+  font-size: 12px;
+  color: #5d636d;
+  animation: intro-fade-up 0.6s ease-out 1.2s both;
+}
+
+/* ------------------------------------------------------------------ exit */
+
+.intro.leaving {
+  background-color: transparent;
+  pointer-events: none;
+  transition: background-color 0.6s ease 0.1s;
+}
+.intro.leaving::before,
+.intro.leaving .intro-glow,
+.intro.leaving .intro-text,
+.intro.leaving .intro-skip {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  animation: none;
+}
+.intro.leaving .intro-logo {
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.2s ease 0.62s;
+  opacity: 0;
+}
+
+/* The dashboard waits underneath, fully laid out and already painting data. */
+html.intro .topbar,
+html.intro .status-band,
+html.intro .main { opacity: 0; }
+html.intro .status-band,
+html.intro .main { transform: translateY(12px); }
+html.intro .brand-mark { opacity: 0; }
+
+html.intro.reveal .topbar,
+html.intro.reveal .status-band,
+html.intro.reveal .main {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.intro.reveal .topbar { transition-delay: 0.15s; }
+html.intro.reveal .status-band { transition-delay: 0.25s; }
+html.intro.reveal .main { transition-delay: 0.35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .intro::before, .intro-logo > * { animation: none !important; }
+  .intro::before { opacity: 0.45; }
+  .intro .ring-draw { stroke-dashoffset: 0; }
+  .intro-glow { opacity: 0.55; transform: none; }
+  .intro.leaving .intro-logo { transition: opacity 0.3s ease; }
+  html.intro .status-band, html.intro .main { transform: none; }
+}

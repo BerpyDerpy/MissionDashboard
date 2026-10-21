@@ -61,6 +61,11 @@ class SimulationMode:
         self.sent = 0
         self._next_send_at = None
 
+    def set_rate(self, rate_hz):
+        """Change the feed rate. Takes effect from the next value sent."""
+        self.rate_hz = rate_hz
+        self.interval = 1.0 / rate_hz
+
     # ------------------------------------------------------------------ state
 
     def enable(self):

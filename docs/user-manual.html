@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARKA Mission Control Guide</title>
+<script>
+  try { var t = localStorage.getItem("manual-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* Same palette as the dashboard, so every picture here looks like the real screen. */
+:root {
+  --page: #0b0d10;
+  --panel: #14171c;
+  --raised: #1b1f25;
+  --line: #262a31;
+  --edge: #3a3f47;
+  --ink: #eceef1;
+  --ink-2: #a7aeb8;
+  --muted: #858c97;
+  --off: #4f5660;
+  --accent: #ff9933;
+  --on-accent: #1a1206;
+  --good: #2fbf4a;
+  --warning: #f5b324;
+  --serious: #ef8a5f;
+  --critical: #f0605d;
+  --good-bg: rgba(47, 191, 74, 0.12);
+  --warning-bg: rgba(245, 179, 36, 0.13);
+  --serious-bg: rgba(239, 138, 95, 0.13);
+  --critical-bg: rgba(240, 96, 93, 0.13);
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme="light"] {
+  --page: #f3f2ee;
+  --panel: #ffffff;
+  --raised: #f7f7f4;
+  --line: #e2e1db;
+  --edge: #c9c8c0;
+  --ink: #101114;
+  --ink-2: #4b4f57;
+  --muted: #61656d;
+  --off: #a9aaa6;
+  --accent: #b85c00;
+  --on-accent: #ffffff;
+  --good: #0a7a1f;
+  --warning: #8a5a00;
+  --serious: #a8441b;
+  --critical: #b42323;
+  --good-bg: rgba(10, 122, 31, 0.10);
+  --warning-bg: rgba(138, 90, 0, 0.10);
+  --serious-bg: rgba(168, 68, 27, 0.10);
+  --critical-bg: rgba(180, 35, 35, 0.09);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --page: #f3f2ee;
+    --panel: #ffffff;
+    --raised: #f7f7f4;
+    --line: #e2e1db;
+    --edge: #c9c8c0;
+    --ink: #101114;
+    --ink-2: #4b4f57;
+    --muted: #61656d;
+    --off: #a9aaa6;
+    --accent: #b85c00;
+    --on-accent: #ffffff;
+    --good: #0a7a1f;
+    --warning: #8a5a00;
+    --serious: #a8441b;
+    --critical: #b42323;
+    --good-bg: rgba(10, 122, 31, 0.10);
+    --warning-bg: rgba(138, 90, 0, 0.10);
+    --serious-bg: rgba(168, 68, 27, 0.10);
+    --critical-bg: rgba(180, 35, 35, 0.09);
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 80px; }
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 6px;
+  overflow-wrap: anywhere;
+}
+b { font-weight: 650; }
+
+/* ------------------------------------------------------------------ top */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.top-title { font-weight: 700; white-space: nowrap; }
+.top-title span { color: var(--accent); }
+.jump { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.jump a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.jump a:hover { background: var(--raised); color: var(--ink); }
+.theme {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hero { padding: 44px 0 8px; }
+.hero h1 { font-size: 38px; line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.02em; }
+.hero p { margin: 0; color: var(--ink-2); font-size: 18px; }
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-bottom: 14px;
+}
+
+section { padding-top: 56px; scroll-margin-top: 60px; }
+h2 {
+  font-size: 24px;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .n {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.sub { color: var(--ink-2); margin: 0 0 20px; }
+
+/* ------------------------------------------------- shared dashboard bits */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.btn.danger { color: var(--critical); }
+.btn.prov { border-style: dashed; border-color: var(--muted); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.red { background: var(--critical); border-color: var(--critical); color: var(--page); }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; }
+.seg .btn:first-child { border-radius: 6px 0 0 6px; }
+.seg .btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.good { color: var(--good); background: var(--good-bg); }
+.pill.warning { color: var(--warning); background: var(--warning-bg); }
+.pill.serious { color: var(--serious); background: var(--serious-bg); }
+.pill.critical { color: var(--critical); background: var(--critical-bg); }
+.pill.dim { color: var(--muted); background: var(--raised); }
+.label { font-size: 11px; color: var(--ink-2); }
+.mono { font-family: var(--mono); }
+
+/* ------------------------------------------------- the annotated screen */
+.screen {
+  position: relative;
+  background: var(--page);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 10px;
+  margin-top: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+  overflow: hidden;
+  padding-top: 14px;
+  padding-left: 14px;
+}
+.area { position: relative; transition: outline-color 0.15s, box-shadow 0.15s; outline: 2px solid transparent; outline-offset: 2px; }
+.area.lit { outline-color: var(--accent); box-shadow: 0 0 0 6px rgba(255, 153, 51, 0.12); }
+.pin {
+  position: absolute;
+  z-index: 2;
+  top: -9px; left: -9px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 3px var(--page);
+}
+.s-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+.s-brand { display: flex; align-items: center; gap: 8px; }
+.s-logo {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+}
+.s-met { text-align: center; }
+.s-met .v { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.s-right { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.s-stat .v { font-family: var(--mono); font-weight: 600; }
+.s-band { display: grid; grid-template-columns: 1fr 2.4fr; gap: 8px; margin-bottom: 8px; }
+.fresh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.fresh .g { font-size: 18px; line-height: 1; }
+.fresh .t { font-weight: 700; font-size: 14px; display: block; }
+.fresh .a { font-size: 11px; color: var(--ink-2); display: block; }
+.fresh.live .g { color: var(--good); }
+.fresh.stale { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+.fresh.lost { background: var(--critical-bg); border-color: var(--critical); color: var(--critical); }
+.fresh.stale .a, .fresh.lost .a { color: inherit; }
+.fresh.nodata { color: var(--muted); }
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 10px 6px 8px;
+}
+.track::before, .track .prog {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 6.25%;
+  right: 6.25%;
+  height: 2px;
+  background: var(--line);
+}
+.track .prog { right: auto; background: var(--accent); }
+.step { position: relative; text-align: center; font-size: 10px; color: var(--muted); }
+.dot {
+  display: block;
+  width: 12px; height: 12px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  border: 2px solid var(--off);
+  background: var(--panel);
+}
+.step.passed { color: var(--ink-2); }
+.step.passed .dot { background: var(--ink-2); border-color: var(--ink-2); }
+.step.active { color: var(--ink); font-weight: 700; }
+.step.active .dot { width: 16px; height: 16px; margin-top: -2px; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.25); }
+.step.unconf .dot {
+  background: repeating-linear-gradient(45deg, var(--warning) 0 2px, transparent 2px 4px);
+  border-color: var(--warning);
+  box-shadow: none;
+}
+.step.unconf { color: var(--warning); }
+
+.s-main { display: grid; grid-template-columns: 2.1fr 1fr; gap: 8px; }
+.s-col { display: grid; gap: 8px; align-content: start; }
+.vitals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.vital { padding: 8px 10px; }
+.vital .v { font-size: 18px; font-weight: 650; font-family: var(--mono); white-space: nowrap; }
+.vital .v small { font-size: 11px; color: var(--ink-2); font-weight: 400; margin-left: 2px; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chart { padding: 8px 10px; }
+.chart h4 { margin: 0 0 4px; font-size: 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.chart svg { display: block; width: 100%; height: 86px; }
+.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 6px; flex-wrap: wrap; }
+.tab { padding: 6px 8px; font-size: 11px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 650; }
+.minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 10px; }
+.minis svg { width: 100%; height: 34px; display: block; }
+.link { padding: 6px 10px; border-top: 1px solid var(--line); }
+.link:first-of-type { border-top: none; }
+.link-head { display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 11px; }
+.path { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 6px; align-items: center; font-size: 11px; padding: 2px 0 0 4px; color: var(--ink-2); }
+.path .g { color: var(--good); }
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--critical);
+  background: var(--critical-bg);
+  border-radius: 10px;
+}
+.gate .t { color: var(--critical); font-weight: 700; font-size: 13px; display: block; }
+.gate.armed { border-color: var(--good); background: var(--good-bg); }
+.gate.armed .t { color: var(--good); }
+.cmd-rows { padding: 8px 10px; display: grid; gap: 6px; }
+.cmd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; }
+.cmd-row .btn { font-size: 11px; padding: 3px 8px; }
+.cmd-off .btn { opacity: 0.45; }
+
+.key {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.key-item {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: default;
+  transition: border-color 0.15s;
+}
+.key-item:hover, .key-item:focus { border-color: var(--accent); outline: none; }
+.key-item .pin { position: static; box-shadow: none; }
+.key-item b { display: block; font-size: 14px; }
+.key-item span.d { font-size: 13px; color: var(--ink-2); }
+
+/* -------------------------------------------------------- generic cards */
+.cards { display: grid; gap: 12px; }
+.c4 { grid-template-columns: repeat(4, 1fr); }
+.c3 { grid-template-columns: repeat(3, 1fr); }
+.c2 { grid-template-columns: repeat(2, 1fr); }
+.card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card .cap { font-size: 14px; color: var(--ink-2); }
+.card .cap b { color: var(--ink); }
+.big {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 650;
+}
+.big small { font-size: 14px; color: var(--ink-2); margin-left: 3px; }
+.big.faded { opacity: 0.6; filter: saturate(0.2); }
+.big.struck { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 3px; }
+.verdict { font-size: 14px; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+.verdict.good { color: var(--good); }
+.verdict.warning { color: var(--warning); }
+.verdict.critical { color: var(--critical); }
+.verdict.dim { color: var(--muted); }
+
+/* flow steps with arrows */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.flow .card { position: relative; }
+.flow .card:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+}
+.stepno {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.stage { min-height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.modal {
+  border: 1px solid var(--critical);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  background: var(--raised);
+}
+.modal .mt { font-weight: 700; color: var(--critical); }
+.modal .wire { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+.modal .in { border: 1px solid var(--edge); border-radius: 4px; padding: 2px 6px; font-family: var(--mono); background: var(--panel); margin: 4px 0; }
+.modal .act { display: flex; justify-content: flex-end; gap: 6px; }
+.modal .act .btn { font-size: 11px; padding: 2px 8px; }
+.logrow { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; padding: 4px 8px; border-left: 3px solid var(--good); background: var(--raised); border-radius: 0 4px 4px 0; }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.legend-row .chip-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+  flex: 1 1 200px;
+}
+
+/* launch control timeline */
+.launch { display: grid; grid-template-columns: 1fr 1.1fr 1fr 1fr; gap: 12px; align-items: stretch; }
+.ring { width: 76px; height: 76px; margin: 0 auto; display: block; }
+
+/* callout */
+.warn {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--critical);
+  background: var(--critical-bg);
+  border-radius: 10px;
+  margin-top: 14px;
+}
+.warn .ico { font-size: 22px; color: var(--critical); text-align: center; }
+.warn.amber { border-color: var(--warning); background: var(--warning-bg); }
+.warn.amber .ico { color: var(--warning); }
+
+/* checklist */
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.phase { padding: 14px; }
+.phase h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.phase label { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: 14px; padding: 5px 0; cursor: pointer; }
+.phase input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
+.phase input:checked + span { color: var(--muted); text-decoration: line-through; }
+.progress-row { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.progress { flex: 1; height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; border: 1px solid var(--line); }
+.progress div { height: 100%; width: 0; background: var(--good); transition: width 0.2s; }
+.progress-row span { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+
+/* troubleshooting */
+.fix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.fix-item { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1.3fr); gap: 10px; align-items: center; padding: 12px 14px; }
+.fix-item .arrow { color: var(--accent); font-weight: 700; text-align: center; }
+.fix-item .do { font-size: 14px; }
+
+.files { display: flex; flex-wrap: wrap; gap: 10px; }
+.file { display: flex; align-items: center; gap: 10px; padding: 12px 14px; flex: 1 1 240px; }
+.file .ico {
+  width: 34px; height: 40px;
+  border: 2px solid var(--edge);
+  border-radius: 4px 10px 4px 4px;
+  display: flex; align-items: flex-end; justify-content: center;
+  font-size: 9px; font-weight: 800; color: var(--ink-2);
+  padding-bottom: 4px;
+  flex: none;
+}
+.file.main .ico { border-color: var(--accent); color: var(--accent); }
+.file b { display: block; font-family: var(--mono); font-size: 13px; }
+.file span { font-size: 13px; color: var(--ink-2); }
+
+footer { margin-top: 60px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ---------------------------------------------------------------- narrow */
+@media (max-width: 960px) {
+  .key, .c4, .phases { grid-template-columns: repeat(2, 1fr); }
+  .flow, .launch { grid-template-columns: repeat(2, 1fr); }
+  .flow .card::after { display: none; }
+  .s-main { grid-template-columns: 1fr; }
+  .fix { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap, .top-inner { padding-left: 16px; padding-right: 16px; }
+  .jump { display: none; }
+  .top-inner { justify-content: space-between; }
+  .hero h1 { font-size: 30px; }
+  .key, .c4, .c3, .c2, .phases, .flow, .launch { grid-template-columns: 1fr; }
+  .s-top { grid-template-columns: 1fr auto; }
+  .s-right { display: none; }
+  .s-band { grid-template-columns: 1fr; }
+  .vitals { grid-template-columns: repeat(2, 1fr); }
+  .charts { grid-template-columns: 1fr; }
+  .minis { grid-template-columns: repeat(2, 1fr); }
+  .step { font-size: 0; }
+  .fix-item { grid-template-columns: 1fr; }
+  .fix-item .arrow { display: none; }
+}
+@media print {
+  .top { position: static; }
+  .jump, .theme, #resetChecks { display: none; }
+  section { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="top-title">ARKA <span>Mission Control</span> guide</div>
+    <nav class="jump" aria-label="Sections">
+      <a href="#screen">Screen</a>
+      <a href="#live">Live?</a>
+      <a href="#command">Commands</a>
+      <a href="#launch">Launch</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#help">Help</a>
+    </nav>
+    <button class="theme" id="themeBtn" type="button">Day / night</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="clock">◷ 5 minute read</div>
+  <h1>How to use the ground station</h1>
+  <p>Start it with <code>python3 run_dashboard.py</code>. Your browser opens on <code>127.0.0.1:8080</code>.</p>
+</header>
+
+<!-- ================================================================ SCREEN -->
+<section id="screen">
+  <h2><span class="n">1</span>What's on the screen</h2>
+  <p class="sub">Point at a number below to find it on the screen.</p>
+
+  <div class="screen" aria-label="Annotated picture of the dashboard">
+    <div class="s-top panel area" data-area="1">
+      <span class="pin">1</span>
+      <div class="s-brand"><span class="s-logo">A</span><div><b>Mission Control</b><div class="label">Team 055</div></div></div>
+      <div class="s-met"><div class="label">Mission elapsed time</div><div class="v">01:24</div></div>
+      <div class="s-right">
+        <div class="s-stat"><div class="label">UTC</div><div class="v">06:41:12</div></div>
+        <div class="s-stat"><div class="label">Packets</div><div class="v">842</div></div>
+        <span class="pill good">● Connected</span>
+      </div>
+    </div>
+
+    <div class="s-band">
+      <div class="fresh live area" data-area="2">
+        <span class="pin">2</span>
+        <span class="g">●</span><span><span class="t">Telemetry live</span><span class="a">Last packet 0.1 s ago</span></span>
+      </div>
+      <div class="panel area" data-area="3">
+        <span class="pin">3</span>
+        <div class="track" id="miniTrack"></div>
+      </div>
+    </div>
+
+    <div class="s-main">
+      <div class="s-col">
+        <div class="vitals area" data-area="4">
+          <span class="pin">4</span>
+          <div class="panel vital"><div class="label">Altitude</div><div class="v">812.4<small>m</small></div></div>
+          <div class="panel vital"><div class="label">Apogee</div><div class="v">940.2<small>m</small></div></div>
+          <div class="panel vital"><div class="label">Velocity</div><div class="v">-14.8<small>m/s</small></div></div>
+          <div class="panel vital"><div class="label">Battery</div><div class="v">7.82<small>V</small></div></div>
+          <div class="panel vital"><div class="label">GNSS satellites</div><div class="v">9</div></div>
+        </div>
+        <div class="charts area" data-area="4b">
+          <span class="pin">5</span>
+          <div class="panel chart">
+            <h4>Altitude <span class="label">barometric, m</span></h4>
+            <svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 76 L20 76 C40 74 50 20 80 8 C100 2 110 6 130 22 C160 44 180 60 200 66" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <div class="panel chart">
+            <h4>Thrust curve <span class="pill warning">▲ Derived</span></h4>
+            <svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 62 L30 62 L36 10 L48 14 L70 22 L86 30 L94 74 L200 76" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+        </div>
+        <div class="panel area" data-area="6">
+          <span class="pin">6</span>
+          <div class="tabbar"><span class="tab on">Sensors</span><span class="tab">Attitude &amp; position</span><span class="tab">Data quality</span></div>
+          <div class="minis">
+            <div><div class="label">Pressure</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 4 C30 4 35 26 50 28 C70 30 80 14 100 10" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><div class="label">Temperature</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 10 L30 12 L55 20 L100 16" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><div class="label">Acceleration</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 20 L20 20 L24 2 L34 26 L100 18" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 16 L22 16 L30 22 L100 14" fill="none" stroke="var(--series-2)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><div class="label">Spin rate</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 26 L25 24 L45 8 L60 12 L100 20" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-col">
+        <div class="panel area" data-area="7">
+          <span class="pin">7</span>
+          <div class="link">
+            <div class="link-head"><span class="pill good">● Nominal</span>Link 1 Rocket telemetry</div>
+            <div class="path"><span class="g">●</span>LORA<span>Nominal</span><span class="mono">10.0 Hz</span></div>
+            <div class="path"><span class="g">●</span>XBEE<span>Nominal</span><span class="mono">9.9 Hz</span></div>
+          </div>
+          <div class="link"><div class="link-head"><span class="pill dim">– No data</span>Link 2 CAN-7USAT</div></div>
+          <div class="link"><div class="link-head"><span class="pill dim">– No data</span>Link 3 GCU</div></div>
+        </div>
+        <div class="gate area" data-area="8">
+          <span class="pin">8</span>
+          <div><span class="t">✕ Uplink inhibited</span><span class="label">Transmit deadline not running</span></div>
+          <span class="btn">Arm uplink</span>
+        </div>
+        <div class="panel area cmd-off" data-area="9">
+          <span class="pin">9</span>
+          <div class="tabbar"><span class="tab on">Telemetry</span><span class="tab">Radio</span><span class="tab">Launch &amp; sim</span><span class="tab">Log</span></div>
+          <div class="cmd-rows">
+            <div class="cmd-row">Start telemetry <span class="btn">Send</span></div>
+            <div class="cmd-row">Rocket telemetry <span class="seg"><span class="btn">On</span><span class="btn danger">Off</span></span></div>
+            <div class="cmd-row"><span class="btn">Zero barometer</span><span class="btn">Zero accelerometer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="key" id="key">
+    <div class="key-item" tabindex="0" data-for="1"><span class="pin">1</span><div><b>Top bar</b><span class="d">Flight clock, UTC, packet count. <em>Connected</em> = page ↔ laptop, not rocket.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="2"><span class="pin">2</span><div><b>Freshness</b><span class="d">Check first. Is the data live?</span></div></div>
+    <div class="key-item" tabindex="0" data-for="3"><span class="pin">3</span><div><b>Flight state</b><span class="d">What stage the rocket says it's in.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="4"><span class="pin">4</span><div><b>Vitals</b><span class="d">Key numbers, big enough to read from a distance.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="4b"><span class="pin">5</span><div><b>Main plots</b><span class="d">Altitude, and thrust during the burn. Hover for values.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="6"><span class="pin">6</span><div><b>Detail tabs</b><span class="d">Sensors, attitude &amp; GPS, rejected packets.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="7"><span class="pin">7</span><div><b>Radio links</b><span class="d">Health of each radio, with packets per second.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="8"><span class="pin">8</span><div><b>Uplink lock</b><span class="d">Must be armed before any command goes out.</span></div></div>
+    <div class="key-item" tabindex="0" data-for="9"><span class="pin">9</span><div><b>Commands</b><span class="d">Buttons by tab. <em>Log</em> shows results.</span></div></div>
+  </div>
+</section>
+
+<!-- ================================================================== LIVE -->
+<section id="live">
+  <h2><span class="n">2</span>Is the data live?</h2>
+  <p class="sub">Look at the freshness box before trusting any number.</p>
+
+  <div class="cards c4">
+    <div class="panel card">
+      <div class="fresh live"><span class="g">●</span><span><span class="t">Telemetry live</span><span class="a">Last packet 0.1 s ago</span></span></div>
+      <div class="big">812.4<small>m</small></div>
+      <div class="verdict good">✓ Trust it</div>
+    </div>
+    <div class="panel card">
+      <div class="fresh stale"><span class="g">▲</span><span><span class="t">Telemetry stale</span><span class="a">1 to 3 s with no packet</span></span></div>
+      <div class="big faded">812.4<small>m</small></div>
+      <div class="verdict warning">▲ Faded: not current</div>
+    </div>
+    <div class="panel card">
+      <div class="fresh lost"><span class="g">✕</span><span><span class="t">Telemetry lost</span><span class="a">Over 3 s with no packet</span></span></div>
+      <div class="big struck">812.4<small>m</small></div>
+      <div class="verdict critical">✕ Struck out: history only</div>
+    </div>
+    <div class="panel card">
+      <div class="fresh nodata"><span class="g">○</span><span><span class="t">Awaiting telemetry</span><span class="a">No packets yet</span></span></div>
+      <div class="big" style="color:var(--muted)">—</div>
+      <div class="verdict dim">○ Nothing received yet</div>
+    </div>
+  </div>
+
+  <h3 style="margin:32px 0 10px;font-size:17px">Flight states</h3>
+  <div class="panel" style="padding:8px 14px">
+    <div class="track" id="bigTrack" style="font-size:12px"></div>
+  </div>
+  <div class="legend-row">
+    <div class="chip-card"><span class="step passed" style="font-size:0"><span class="dot" style="margin:0"></span></span>Passed</div>
+    <div class="chip-card"><span class="step active" style="font-size:0"><span class="dot" style="margin:0"></span></span>Current</div>
+    <div class="chip-card"><span class="step active unconf" style="font-size:0"><span class="dot" style="margin:0"></span></span>Striped amber: from an old packet, may be out of date</div>
+  </div>
+
+  <h3 style="margin:32px 0 10px;font-size:17px">Radio links</h3>
+  <div class="cards c2">
+    <div class="panel card">
+      <div class="cap"><b>Link 1 uses two radios</b> sending the same data. If one garbles a packet, the other covers it.</div>
+      <div style="display:grid;gap:4px">
+        <div class="path" style="font-size:13px"><span class="g">●</span>LORA<span>Nominal</span><span class="mono">10.0 Hz</span></div>
+        <div class="path" style="font-size:13px"><span class="g">●</span>XBEE<span>Nominal</span><span class="mono">9.9 Hz</span></div>
+      </div>
+    </div>
+    <div class="panel card">
+      <div class="cap"><b>If you see this, one radio has stopped.</b> Data still flows, but there's no backup. Check that radio's antenna and cable.</div>
+      <div class="pill warning" style="font-size:13px;padding:4px 10px;align-self:flex-start">▲ Redundancy lost: XBEE carrying alone</div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== COMMAND -->
+<section id="command">
+  <h2><span class="n">3</span>Sending a command</h2>
+  <p class="sub">Four steps, every time.</p>
+
+  <div class="flow">
+    <div class="panel card">
+      <div class="stepno">Step 1</div>
+      <div class="stage">
+        <div class="gate armed"><span class="t">● Uplink armed</span><span class="btn">Inhibit uplink</span></div>
+      </div>
+      <div class="cap"><b>Arm uplink</b>, only when your slot is called.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">Step 2</div>
+      <div class="stage">
+        <div class="tabbar" style="padding:0"><span class="tab on">Telemetry</span><span class="tab">Radio</span><span class="tab">Launch &amp; sim</span></div>
+        <div class="cmd-row" style="font-size:12px">Rocket telemetry <span class="seg"><span class="btn">On</span><span class="btn danger">Off</span></span></div>
+      </div>
+      <div class="cap"><b>Pick a tab, click the button.</b> Hover to see what it does.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">Step 3</div>
+      <div class="stage">
+        <div class="modal">
+          <div class="mt">FIRE</div>
+          <div class="wire">Will transmit CMD,GCU,FIRE</div>
+          <div class="in">FIRE</div>
+          <div class="act"><span class="btn">Cancel</span><span class="btn red">Send</span></div>
+        </div>
+      </div>
+      <div class="cap"><b>Read the box.</b> If it asks, type the word. Then <b>Send</b>.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">Step 4</div>
+      <div class="stage">
+        <div class="logrow"><span>Zero barometer</span><span style="color:var(--good)">● Acked</span></div>
+        <div class="logrow" style="border-left-color:var(--muted)"><span>Rocket telemetry OFF</span><span style="color:var(--muted)">○ Unconfirmable</span></div>
+      </div>
+      <div class="cap"><b>Open the Log tab</b> to see if it worked.</div>
+    </div>
+  </div>
+
+  <div class="legend-row">
+    <div class="chip-card"><span class="btn">Send</span>Normal</div>
+    <div class="chip-card"><span class="btn danger">Off</span>Red: drastic, asks you to confirm</div>
+    <div class="chip-card"><span class="btn prov">Backup</span>Dashed: not yet agreed with avionics</div>
+  </div>
+
+  <h3 style="margin:32px 0 10px;font-size:17px">Did it work? (Log tab)</h3>
+  <div class="cards c3" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+    <div class="panel card"><span class="pill good" style="align-self:flex-start">● Acked</span><div class="cap"><b>Yes.</b> <em>explicit</em> = rocket replied. <em>inferred</em> = data changed as expected.</div></div>
+    <div class="panel card"><span class="pill warning" style="align-self:flex-start">▲ Pending</span><div class="cap"><b>Wait</b> up to 3 seconds.</div></div>
+    <div class="panel card"><span class="pill serious" style="align-self:flex-start">◆ Timeout</span><div class="cap"><b>No sign it worked.</b> Check links, retry if safe.</div></div>
+    <div class="panel card"><span class="pill critical" style="align-self:flex-start">✕ Failed</span><div class="cap"><b>Never left the ground.</b> Is the radio plugged in?</div></div>
+    <div class="panel card"><span class="pill dim" style="align-self:flex-start">○ Unconfirmable</span><div class="cap"><b>Sent, can't be checked.</b> e.g. turning a radio off looks like a dead radio.</div></div>
+  </div>
+</section>
+
+<!-- ================================================================ LAUNCH -->
+<section id="launch">
+  <h2><span class="n">4</span>Launch control</h2>
+  <p class="sub">On the <b>Launch &amp; sim</b> tab. Uplink must be armed first.</p>
+
+  <div class="launch">
+    <div class="panel card">
+      <div class="stepno">Arm</div>
+      <div class="stage"><span class="btn danger" style="align-self:flex-start">Arm</span><div class="modal" style="border-color:var(--edge)"><div class="in">ARM</div></div></div>
+      <div class="cap">Click <b>Arm</b>, type <code>ARM</code>.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">2 minute window</div>
+      <div class="stage">
+        <svg class="ring" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="var(--line)" stroke-width="8"/>
+          <circle cx="40" cy="40" r="32" fill="none" stroke="var(--warning)" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="70" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="45" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="var(--ink)">1:18</text>
+        </svg>
+      </div>
+      <div class="cap"><b>Fire</b> unlocks. After 120 s it locks again; re-arm.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">Fire</div>
+      <div class="stage"><span class="btn danger" style="align-self:flex-start">Fire</span><div class="modal"><div class="in">FIRE</div></div></div>
+      <div class="cap">Click <b>Fire</b>, type <code>FIRE</code>.</div>
+    </div>
+    <div class="panel card">
+      <div class="stepno">Called off?</div>
+      <div class="stage"><span class="btn" style="align-self:flex-start">Disarm</span></div>
+      <div class="cap">Click <b>Disarm</b>.</div>
+    </div>
+  </div>
+
+  <div class="warn amber">
+    <div class="ico">◷</div>
+    <div>After launch, the uplink box shows <b class="mono">Radio silence in 89:59</b>. Stop transmitting before it reaches zero.</div>
+  </div>
+</section>
+
+<!-- ============================================================= CHECKLIST -->
+<section id="checklist">
+  <h2><span class="n">5</span>Launch day checklist</h2>
+  <p class="sub">Tick as you go. Ticks stay saved in this browser.</p>
+
+  <div class="progress-row">
+    <div class="progress"><div id="progressFill"></div></div>
+    <span id="progressText">0 / 0</span>
+    <button class="theme" id="resetChecks" type="button">Clear</button>
+  </div>
+
+  <div class="phases" id="phases">
+    <div class="panel phase">
+      <h3>1 · Set up</h3>
+      <label><input type="checkbox" data-id="mass"><span>Lift-off mass = real mass <small>(Settings → Telemetry)</small></span></label>
+      <label><input type="checkbox" data-id="ports"><span>Radio ports chosen <small>(Settings → Links, then Restart station)</small></span></label>
+      <label><input type="checkbox" data-id="start"><span>Run with <code>--config mission.json</code></span></label>
+      <label><input type="checkbox" data-id="inhib"><span>Shows <b>✕ Uplink inhibited</b></span></label>
+    </div>
+    <div class="panel phase">
+      <h3>2 · Slot called</h3>
+      <label><input type="checkbox" data-id="arm"><span><b>Arm uplink</b></span></label>
+      <label><input type="checkbox" data-id="baro"><span><b>Zero barometer</b> → altitude ≈ 0</span></label>
+      <label><input type="checkbox" data-id="accel"><span><b>Zero accelerometer</b>, rocket still</span></label>
+    </div>
+    <div class="panel phase">
+      <h3>3 · Jury clears</h3>
+      <label><input type="checkbox" data-id="telem"><span><b>Start telemetry</b> (starts the log file)</span></label>
+      <label><input type="checkbox" data-id="live"><span>Freshness is <span style="color:var(--good)">● live</span></span></label>
+      <label><input type="checkbox" data-id="radios"><span>LORA and XBEE both <span style="color:var(--good)">● Nominal</span></span></label>
+      <label><input type="checkbox" data-id="pad"><span>State shows <b>Launch pad</b></span></label>
+    </div>
+    <div class="panel phase">
+      <h3>4 · After flight</h3>
+      <label><input type="checkbox" data-id="inhibit"><span><b>Inhibit uplink</b></span></label>
+      <label><input type="checkbox" data-id="logs"><span>Copy the <code>logs</code> folder</span></label>
+      <label><input type="checkbox" data-id="sd"><span>Recover the SD card (official record)</span></label>
+    </div>
+  </div>
+
+  <div class="warn">
+    <div class="ico">✕</div>
+    <div><b>Never arm the uplink outside your slot.</b> Transmitting out of turn can disqualify the team.</div>
+  </div>
+</section>
+
+<!-- ================================================================== HELP -->
+<section id="help">
+  <h2><span class="n">6</span>If something looks wrong</h2>
+  <p class="sub">Find what you see on the left.</p>
+
+  <div class="fix">
+    <div class="panel fix-item"><span class="pill serious" style="justify-self:start">Reconnecting</span><span class="arrow">→</span><span class="do">The program on the laptop stopped. Check the terminal and restart it.</span></div>
+    <div class="panel fix-item"><span class="pill dim" style="justify-self:start">○ Awaiting telemetry</span><span class="arrow">→</span><span class="do">Sent <b>Start telemetry</b>? Radios plugged in? Ports right?</span></div>
+    <div class="panel fix-item"><span class="btn" style="opacity:.45;justify-self:start">Greyed buttons</span><span class="arrow">→</span><span class="do">Uplink not armed. <b>Fire</b> also needs launch control armed.</span></div>
+    <div class="panel fix-item"><span class="pill critical" style="justify-self:start">Data quality: 12 rejected</span><span class="arrow">→</span><span class="do">Open <b>Data quality</b>; each rejected packet shows why.</span></div>
+    <div class="panel fix-item"><span class="pill warning" style="justify-self:start">▲ Thrust before launch ≠ ~41 N</span><span class="arrow">→</span><span class="do"><b>Zero accelerometer</b> on the rail and check <code>vehicle_mass_kg</code>.</span></div>
+    <div class="panel fix-item"><span class="pill critical" style="justify-self:start">configuration problem</span><span class="arrow">→</span><span class="do">Typo in <code>mission.json</code>. The message names the bad setting.</span></div>
+  </div>
+
+  <h3 style="margin:32px 0 10px;font-size:17px">Ways to start</h3>
+  <div class="cards c3">
+    <div class="panel card"><div class="stepno">Practice</div><code>python3 run_dashboard.py</code><div class="cap">Simulated rocket. Safe to click anything.</div></div>
+    <div class="panel card"><div class="stepno">Launch day</div><code>python3 run_dashboard.py --config mission.json</code><div class="cap">Real radios. Uplink starts locked.</div></div>
+    <div class="panel card"><div class="stepno">Replay</div><code>python3 run_dashboard.py --replay logs/Flight_055.csv</code><div class="cap">Watch a saved flight again.</div></div>
+  </div>
+
+  <h3 style="margin:32px 0 10px;font-size:17px">Files saved in <code>logs/</code></h3>
+  <div class="files">
+    <div class="panel file main"><span class="ico">CSV</span><div><b>Flight_055.csv</b><span>Competition log. Submit this.</span></div></div>
+    <div class="panel file"><span class="ico">CSV</span><div><b>Flight_055_ground.csv</b><span>Which radio sent each packet.</span></div></div>
+    <div class="panel file"><span class="ico">LOG</span><div><b>Flight_055_events.log</b><span>Commands, state changes, dropouts.</span></div></div>
+  </div>
+
+  <footer>ARKA Mission Control · Team 055 · Chaitanya Bharathi Institute of Technology</footer>
+</section>
+
+</div>
+
+<script>
+(function () {
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    } catch (e) { return null; }
+  }
+
+  // Theme.
+  var root = document.documentElement;
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var light = root.dataset.theme
+      ? root.dataset.theme === "light"
+      : window.matchMedia("(prefers-color-scheme: light)").matches;
+    root.dataset.theme = light ? "dark" : "light";
+    store("manual-theme", root.dataset.theme);
+  });
+
+  // Flight state tracks.
+  var STATES = ["Boot", "Test mode", "Launch pad", "Ascent", "Payload sep", "Descent", "Aerobreak release", "Impact"];
+  function track(id, current) {
+    var box = document.getElementById(id);
+    box.innerHTML = '<span class="prog" style="width:' + (current * 12.5) + '%"></span>' +
+      STATES.map(function (name, i) {
+        var cls = i < current ? "passed" : (i === current ? "active" : "");
+        return '<div class="step ' + cls + '"><span class="dot"></span>' + name + "</div>";
+      }).join("");
+  }
+  track("miniTrack", 3);
+  track("bigTrack", 3);
+
+  // Hovering a key item lights up its area on the screen picture.
+  document.querySelectorAll(".key-item").forEach(function (item) {
+    var area = document.querySelector('.area[data-area="' + item.dataset.for + '"]');
+    function on() { area && area.classList.add("lit"); }
+    function off() { area && area.classList.remove("lit"); }
+    item.addEventListener("mouseenter", on);
+    item.addEventListener("mouseleave", off);
+    item.addEventListener("focus", on);
+    item.addEventListener("blur", off);
+  });
+
+  // Checklist.
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#phases input"));
+  var ticks = {};
+  try { ticks = JSON.parse(store("manual-checks-v2") || "{}") || {}; } catch (e) { ticks = {}; }
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById("progressFill").style.width = (100 * done / boxes.length) + "%";
+    document.getElementById("progressText").textContent = done + " / " + boxes.length;
+  }
+  boxes.forEach(function (box) {
+    box.checked = !!ticks[box.dataset.id];
+    box.addEventListener("change", function () {
+      ticks[box.dataset.id] = box.checked;
+      store("manual-checks-v2", JSON.stringify(ticks));
+      update();
+    });
+  });
+  document.getElementById("resetChecks").addEventListener("click", function () {
+    ticks = {};
+    store("manual-checks-v2", null);
+    boxes.forEach(function (b) { b.checked = false; });
+    update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>

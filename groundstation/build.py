@@ -20,6 +20,12 @@ LINKS = {"LINK1": LINK1, "LINK2": LINK2, "LINK3": LINK3}
 SIMULATOR_KINDS = ("simulator", "sim")
 SERIAL_KINDS = ("serial", "lora_serial", "xbee_serial", "gcu_serial")
 REPLAY_KINDS = ("replay",)
+SOURCE_KINDS = SIMULATOR_KINDS + SERIAL_KINDS + REPLAY_KINDS
+
+
+def simulated_only(sources):
+    """True when nothing in the sources list can reach real hardware."""
+    return all(entry.get("kind") in SIMULATOR_KINDS for entry in sources)
 
 
 def build_station(config=None, shared_flight=None):
@@ -94,5 +100,5 @@ def _build_source(kind, entry, config, link_id, flights, shared_flight):
 
     raise ValueError(
         "unknown source kind '%s'. Expected one of: %s"
-        % (kind, ", ".join(SIMULATOR_KINDS + SERIAL_KINDS + REPLAY_KINDS))
+        % (kind, ", ".join(SOURCE_KINDS))
     )

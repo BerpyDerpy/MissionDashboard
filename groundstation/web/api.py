@@ -316,6 +316,7 @@ def build_payload(station, now, include_charts=True, max_points=MAX_CHART_POINTS
             "packet": packet_to_dict(packet),
             "age": snapshot["telemetry"]["age"],
             "current": snapshot["telemetry"]["current"],
+            "lost": snapshot["telemetry"]["lost"],
             "packets": snapshot["telemetry"]["packets"],
             "max_altitude": snapshot["telemetry"]["max_altitude"],
             "met": mission_elapsed(station),
